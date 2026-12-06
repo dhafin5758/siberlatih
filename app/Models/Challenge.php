@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+#[Fillable(['category_id', 'author_id', 'updated_by', 'title', 'description', 'points', 'flag_encrypted', 'attachment_path', 'status'])]
+class Challenge extends Model
+{
+    protected function casts(): array
+    {
+        return [
+            'points' => 'integer',
+            'flag_encrypted' => 'encrypted',
+        ];
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function author(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'author_id');
+    }
+
+    public function editor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    public function materials(): BelongsToMany
+    {
+        return $this->belongsToMany(Material::class, 'challenge_material');
+    }
+
+    public function solves(): HasMany
+    {
+        return $this->hasMany(Solve::class);
+    }
+}

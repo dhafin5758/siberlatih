@@ -1,0 +1,27 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('student_profiles', function (Blueprint $table) {
+            $table->foreignId('user_id')->primary()->constrained()->cascadeOnDelete();
+            $table->string('nisn')->unique();
+            $table->enum('jurusan', ['TKJ', 'RPL']);
+            $table->string('kelas');
+            $table->string('angkatan');
+            $table->unsignedBigInteger('total_points')->default(0);
+            $table->timestamp('last_solve_at')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('student_profiles');
+    }
+};

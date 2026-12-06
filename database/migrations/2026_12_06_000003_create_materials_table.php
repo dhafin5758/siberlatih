@@ -1,0 +1,31 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('materials', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('category_id')->constrained()->restrictOnDelete();
+            $table->foreignId('author_id')->constrained('users')->restrictOnDelete();
+            $table->foreignId('updated_by')->constrained('users')->restrictOnDelete();
+            $table->string('title');
+            $table->longText('content');
+            $table->string('youtube_url')->nullable();
+            $table->enum('status', ['uploaded', 'hidden']);
+            $table->timestamps();
+
+            $table->index(['author_id', 'status']);
+            $table->index('updated_by');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('materials');
+    }
+};
