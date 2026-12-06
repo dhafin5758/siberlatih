@@ -17,6 +17,7 @@ return new class extends Migration
             $table->unsignedBigInteger('total_points')->default(0);
             $table->timestamp('last_solve_at')->nullable();
             $table->timestamps();
+            $table->index(['jurusan', 'angkatan', 'kelas']);
         });
     }
 

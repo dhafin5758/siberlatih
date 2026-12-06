@@ -16,10 +16,11 @@ return new class extends Migration
             $table->string('title');
             $table->longText('content');
             $table->string('youtube_url')->nullable();
-            $table->enum('status', ['uploaded', 'hidden']);
+            $table->enum('status', ['draft', 'published', 'hidden'])->default('draft');
             $table->timestamps();
 
             $table->index(['author_id', 'status']);
+            $table->index(['category_id', 'status']);
             $table->index('updated_by');
         });
     }

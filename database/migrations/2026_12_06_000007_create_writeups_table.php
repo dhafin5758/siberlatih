@@ -11,6 +11,7 @@ return new class extends Migration
         Schema::create('writeups', function (Blueprint $table) {
             $table->foreignId('solve_id')->primary()->constrained()->restrictOnDelete();
             $table->longText('content');
+            $table->enum('status', ['submitted', 'needs_revision', 'accepted'])->default('submitted');
             $table->text('feedback')->nullable();
             $table->foreignId('reviewed_by')->nullable()->constrained('users')->restrictOnDelete();
             $table->timestamp('reviewed_at')->nullable();

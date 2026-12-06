@@ -15,6 +15,7 @@ return new class extends Migration
             $table->timestamp('solved_at')->useCurrent();
             $table->unsignedInteger('points_awarded');
             $table->unique(['user_id', 'challenge_id']);
+            $table->index('solved_at');
             $table->index('challenge_id');
         });
     }

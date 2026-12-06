@@ -16,6 +16,7 @@ class WriteupFactory extends Factory
         return [
             'solve_id' => Solve::factory(),
             'content' => fake()->paragraphs(3, true),
+            'status' => 'submitted',
             'feedback' => null,
             'reviewed_by' => null,
             'reviewed_at' => null,

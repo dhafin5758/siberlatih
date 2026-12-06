@@ -15,11 +15,15 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        // Dispatcher saja; isi tiap seeder dikelola PIC-nya masing-masing
+        // (lihat WORKFLOW.pdf bagian 2.C.6 Pemisahan Seeder).
+        foreach ([
+            UserSeeder::class,        // Dzia / Faiq - akun demo Pembina, Mentor, Siswa
+            CyberContentSeeder::class, // Dhafin - kategori, materi, soal CTF, lampiran
+        ] as $seeder) {
+            if (class_exists($seeder)) {
+                $this->call($seeder);
+            }
+        }
     }
 }

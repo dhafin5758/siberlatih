@@ -15,6 +15,7 @@ class MentorProfileFactory extends Factory
     {
         return [
             'user_id' => User::factory()->mentor(),
+            'mentor_type' => fake()->randomElement(['alumni', 'guru', 'expert']),
             'status' => 'pending',
             'cv_path' => null,
             'rejection_reason' => null,

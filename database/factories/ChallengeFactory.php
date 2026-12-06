@@ -25,7 +25,7 @@ class ChallengeFactory extends Factory
             'points' => fake()->numberBetween(10, 500),
             'flag_encrypted' => fake()->bothify('SIBERLATIH{????????????}'),
             'attachment_path' => null,
-            'status' => 'uploaded',
+            'status' => 'published',
         ];
     }
 }

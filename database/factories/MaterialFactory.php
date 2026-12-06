@@ -23,7 +23,7 @@ class MaterialFactory extends Factory
             'title' => fake()->sentence(4),
             'content' => fake()->paragraphs(3, true),
             'youtube_url' => null,
-            'status' => 'uploaded',
+            'status' => 'published',
         ];
     }
 }

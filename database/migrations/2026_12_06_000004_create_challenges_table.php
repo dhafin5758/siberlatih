@@ -18,10 +18,11 @@ return new class extends Migration
             $table->unsignedInteger('points');
             $table->text('flag_encrypted');
             $table->string('attachment_path')->nullable();
-            $table->enum('status', ['uploaded', 'hidden']);
+            $table->enum('status', ['draft', 'published', 'closed', 'hidden'])->default('draft');
             $table->timestamps();
 
             $table->index(['author_id', 'status']);
+            $table->index(['category_id', 'status']);
             $table->index('updated_by');
         });
     }
