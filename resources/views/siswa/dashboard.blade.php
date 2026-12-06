@@ -4,17 +4,19 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-zinc-200 dark:border-zinc-800">
         <div>
-            <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 mb-2">
-                <span>Jurusan TKJ</span> &bull; <span>Kelas XI-TKJ-1</span> &bull; <span>Angkatan 2024</span>
-            </div>
-            <h1 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">Selamat Datang, Siswa SiberLatih! 👋</h1>
+            @if($profile)
+                <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 mb-2">
+                    <span>Jurusan {{ $profile->jurusan }}</span> &bull; <span>Kelas {{ $profile->kelas }}</span> &bull; <span>Angkatan {{ $profile->angkatan }}</span>
+                </div>
+            @endif
+            <h1 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">Selamat Datang, {{ $user->name }}!</h1>
             <p class="text-sm text-zinc-500 mt-1">Lanjutkan modul latihan dan selesaikan challenge CTF untuk menaikkan peringkatmu.</p>
         </div>
         <div class="flex items-center gap-3">
-            <a href="/siswa/challenges" class="inline-flex items-center justify-center rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white shadow hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 transition-colors">
+            <a href="{{ route('siswa.challenges.index') }}" class="inline-flex items-center justify-center rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white shadow hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 transition-colors">
                 Mulai CTF Challenge &rarr;
             </a>
-            <a href="/siswa/leaderboard" class="inline-flex items-center justify-center rounded-md border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-900 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-50 dark:hover:bg-zinc-900 transition-colors">
+            <a href="{{ route('siswa.leaderboard') }}" class="inline-flex items-center justify-center rounded-md border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-900 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-50 dark:hover:bg-zinc-900 transition-colors">
                 Cek Leaderboard
             </a>
         </div>
@@ -29,10 +31,10 @@
                 </span>
             </div>
             <div class="mt-2 flex items-baseline gap-2">
-                <span class="text-3xl font-bold font-mono tracking-tight text-zinc-900 dark:text-zinc-50">750</span>
+                <span class="text-3xl font-bold font-mono tracking-tight text-zinc-900 dark:text-zinc-50">{{ number_format($totalPoints, 0, ',', '.') }}</span>
                 <span class="text-xs text-zinc-500">PTS</span>
             </div>
-            <p class="mt-1 text-xs text-emerald-600 dark:text-emerald-400 font-medium">+150 pts minggu ini</p>
+            <p class="mt-1 text-xs text-zinc-500">Akumulasi poin challenge</p>
         </div>
 
         <div class="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
@@ -43,8 +45,8 @@
                 </span>
             </div>
             <div class="mt-2 flex items-baseline gap-2">
-                <span class="text-3xl font-bold font-mono tracking-tight text-zinc-900 dark:text-zinc-50">#4</span>
-                <span class="text-xs text-zinc-500">dari 120 siswa</span>
+                <span class="text-3xl font-bold font-mono tracking-tight text-zinc-900 dark:text-zinc-50">#{{ $rank }}</span>
+                <span class="text-xs text-zinc-500">dari {{ $totalStudents }} siswa</span>
             </div>
             <p class="mt-1 text-xs text-zinc-500">Tie-breaker: solve tercepat</p>
         </div>
@@ -57,10 +59,10 @@
                 </span>
             </div>
             <div class="mt-2 flex items-baseline gap-2">
-                <span class="text-3xl font-bold font-mono tracking-tight text-zinc-900 dark:text-zinc-50">8</span>
-                <span class="text-xs text-zinc-500">/ 24 Soal</span>
+                <span class="text-3xl font-bold font-mono tracking-tight text-zinc-900 dark:text-zinc-50">{{ $solvedCount }}</span>
+                <span class="text-xs text-zinc-500">/ {{ $totalPublishedChallenges }} Soal</span>
             </div>
-            <p class="mt-1 text-xs text-zinc-500">33% Progres penyelesaian</p>
+            <p class="mt-1 text-xs text-zinc-500">{{ $progressPercent }}% Progres penyelesaian</p>
         </div>
 
         <div class="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
@@ -71,10 +73,10 @@
                 </span>
             </div>
             <div class="mt-2 flex items-baseline gap-2">
-                <span class="text-3xl font-bold font-mono tracking-tight text-zinc-900 dark:text-zinc-50">5</span>
+                <span class="text-3xl font-bold font-mono tracking-tight text-zinc-900 dark:text-zinc-50">{{ $acceptedWriteupsCount }}</span>
                 <span class="text-xs text-emerald-600 font-medium">Diterima</span>
             </div>
-            <p class="mt-1 text-xs text-zinc-500">1 write-up menunggu review</p>
+            <p class="mt-1 text-xs text-zinc-500">{{ $pendingWriteupsCount }} write-up menunggu review</p>
         </div>
     </div>
 
@@ -85,70 +87,53 @@
                     <h2 class="text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-50">Challenge Terbaru & Aktif</h2>
                     <p class="text-xs text-zinc-500">Koleksi soal CTF yang baru dirilis mentor.</p>
                 </div>
-                <a href="/siswa/challenges" class="text-xs font-semibold text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-zinc-50">Lihat Semua &rarr;</a>
+                <a href="{{ route('siswa.challenges.index') }}" class="text-xs font-semibold text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-zinc-50">Lihat Semua &rarr;</a>
             </div>
 
-            <div class="space-y-3">
-                <div class="flex items-center justify-between p-4 rounded-xl border border-zinc-200 bg-white shadow-sm hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700 transition-all">
-                    <div class="space-y-1">
-                        <div class="flex items-center gap-2">
-                            <span class="inline-flex items-center rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700 dark:border-blue-900 dark:bg-blue-950/50 dark:text-blue-300">Web Exploitation</span>
-                            <span class="inline-flex items-center rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] font-medium text-zinc-600 dark:border-zinc-800 dark:bg-zinc-800 dark:text-zinc-300">Easy</span>
-                        </div>
-                        <h3 class="font-semibold text-sm text-zinc-900 dark:text-zinc-50">SQLi Login Bypass v1</h3>
-                        <p class="text-xs text-zinc-500">Temukan celah autentikasi pada form login aplikasi kasir internal.</p>
-                    </div>
-                    <div class="flex items-center gap-4">
-                        <div class="text-right">
-                            <span class="font-mono font-bold text-sm text-zinc-900 dark:text-zinc-100">100 PTS</span>
-                            <div class="text-[11px] text-zinc-400">18 Solvers</div>
-                        </div>
-                        <a href="/siswa/challenges/show" class="inline-flex items-center justify-center rounded-md bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 transition-colors">
-                            Kerjakan
-                        </a>
-                    </div>
+            @if($latestChallenges->isEmpty())
+                <div class="rounded-xl border border-dashed border-zinc-300 bg-white p-8 text-center text-xs text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900">
+                    Belum ada challenge aktif yang dipublikasikan.
                 </div>
-
-                <div class="flex items-center justify-between p-4 rounded-xl border border-zinc-200 bg-white shadow-sm hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700 transition-all">
-                    <div class="space-y-1">
-                        <div class="flex items-center gap-2">
-                            <span class="inline-flex items-center rounded-md border border-purple-200 bg-purple-50 px-2 py-0.5 text-[11px] font-semibold text-purple-700 dark:border-purple-900 dark:bg-purple-950/50 dark:text-purple-300">Network Forensic</span>
-                            <span class="inline-flex items-center rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] font-medium text-zinc-600 dark:border-zinc-800 dark:bg-zinc-800 dark:text-zinc-300">Medium</span>
+            @else
+                <div class="space-y-3">
+                    @foreach($latestChallenges as $challenge)
+                        @php($isSolved = in_array($challenge->id, $solvedChallengeIds, true))
+                        <div class="flex items-center justify-between gap-4 p-4 rounded-xl border transition-all {{ $isSolved ? 'border-emerald-200/60 bg-emerald-50/20 dark:border-emerald-900/40 dark:bg-emerald-950/10' : 'border-zinc-200 bg-white shadow-sm hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700' }}">
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="inline-flex items-center rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700 dark:border-blue-900 dark:bg-blue-950/50 dark:text-blue-300">
+                                        {{ $challenge->category?->name ?? 'Umum' }}
+                                    </span>
+                                    @if($isSolved)
+                                        <span class="inline-flex items-center rounded-md border border-emerald-200 bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 dark:border-emerald-800 dark:bg-emerald-900 dark:text-emerald-300">
+                                            ✓ Solved
+                                        </span>
+                                    @endif
+                                </div>
+                                <h3 class="font-semibold text-sm text-zinc-900 dark:text-zinc-50">{{ $challenge->title }}</h3>
+                                <p class="text-xs text-zinc-500 line-clamp-1">
+                                    {{ \Illuminate\Support\Str::limit(strip_tags(\Illuminate\Support\Str::markdown($challenge->description)), 110) }}
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-4 shrink-0">
+                                <div class="text-right">
+                                    @if($isSolved)
+                                        <span class="font-mono font-bold text-sm text-emerald-600 dark:text-emerald-400">+{{ $challenge->points }} PTS</span>
+                                        <div class="text-[11px] text-zinc-400">Sudah Selesai</div>
+                                    @else
+                                        <span class="font-mono font-bold text-sm text-zinc-900 dark:text-zinc-100">{{ $challenge->points }} PTS</span>
+                                        <div class="text-[11px] text-zinc-400">{{ $challenge->solves_count }} Solvers</div>
+                                    @endif
+                                </div>
+                                <a href="{{ route('siswa.challenges.show', $challenge) }}"
+                                   class="inline-flex items-center justify-center rounded-md px-3 py-1.5 text-xs font-medium transition-colors {{ $isSolved ? 'border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300' : 'bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200' }}">
+                                    {{ $isSolved ? 'Lihat Soal' : 'Kerjakan' }}
+                                </a>
+                            </div>
                         </div>
-                        <h3 class="font-semibold text-sm text-zinc-900 dark:text-zinc-50">Analisis Lalu Lintas PCAP Telnet</h3>
-                        <p class="text-xs text-zinc-500">Inspeksi paket raw pcap dan ekstrak kredensial yang bocor tanpa enkripsi.</p>
-                    </div>
-                    <div class="flex items-center gap-4">
-                        <div class="text-right">
-                            <span class="font-mono font-bold text-sm text-zinc-900 dark:text-zinc-100">200 PTS</span>
-                            <div class="text-[11px] text-zinc-400">9 Solvers</div>
-                        </div>
-                        <a href="/siswa/challenges/show" class="inline-flex items-center justify-center rounded-md bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 transition-colors">
-                            Kerjakan
-                        </a>
-                    </div>
+                    @endforeach
                 </div>
-
-                <div class="flex items-center justify-between p-4 rounded-xl border border-emerald-200/60 bg-emerald-50/20 dark:border-emerald-900/40 dark:bg-emerald-950/10">
-                    <div class="space-y-1">
-                        <div class="flex items-center gap-2">
-                            <span class="inline-flex items-center rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-300">Cryptography</span>
-                            <span class="inline-flex items-center rounded-md border border-emerald-200 bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 dark:border-emerald-800 dark:bg-emerald-900 dark:text-emerald-300">✓ Solved</span>
-                        </div>
-                        <h3 class="font-semibold text-sm text-zinc-900 dark:text-zinc-50">Caesar Shift & Base64 Nested</h3>
-                        <p class="text-xs text-zinc-500">Pecahkan ciphertext berlapis dengan algoritma substitusi klasik.</p>
-                    </div>
-                    <div class="flex items-center gap-4">
-                        <div class="text-right">
-                            <span class="font-mono font-bold text-sm text-emerald-600 dark:text-emerald-400">+50 PTS</span>
-                            <div class="text-[11px] text-zinc-400">Sudah Selesai</div>
-                        </div>
-                        <a href="/siswa/challenges/show" class="inline-flex items-center justify-center rounded-md border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 transition-colors">
-                            Lihat Soal
-                        </a>
-                    </div>
-                </div>
-            </div>
+            @endif
         </div>
 
         <div class="space-y-4">
@@ -157,36 +142,31 @@
                     <h2 class="text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-50">Modul Materi</h2>
                     <p class="text-xs text-zinc-500">Panduan dan video tutorial.</p>
                 </div>
-                <a href="/siswa/materi" class="text-xs font-semibold text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-zinc-50">Semua &rarr;</a>
+                <a href="{{ route('siswa.materi.index') }}" class="text-xs font-semibold text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-zinc-50">Semua &rarr;</a>
             </div>
 
             <div class="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 space-y-4">
-                <div class="space-y-2 pb-3 border-b border-zinc-100 dark:border-zinc-800">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">Video + Markdown</span>
-                    <h4 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 hover:underline">
-                        <a href="/siswa/materi/show">Pengenalan Wireshark & Filtering Paket Jaringan</a>
-                    </h4>
-                    <p class="text-xs text-zinc-500">Pelajari sintaks filter Wireshark `http`, `tcp.stream`, dan cara mengekstrak berkas data.</p>
-                    <div class="flex items-center justify-between text-[11px] text-zinc-400 pt-1">
-                        <span>Mentor: Dhafin R. (Alumni)</span>
-                        <span>15 Menit</span>
+                @forelse($latestMaterials as $material)
+                    <div class="space-y-2 {{ !$loop->last ? 'pb-3 border-b border-zinc-100 dark:border-zinc-800' : '' }}">
+                        <span class="text-[10px] font-bold uppercase tracking-wider {{ $material->youtube_url ? 'text-purple-600 dark:text-purple-400' : 'text-blue-600 dark:text-blue-400' }}">
+                            {{ $material->youtube_url ? 'Video + Markdown' : 'Modul Teks' }}
+                        </span>
+                        <h4 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 hover:underline">
+                            <a href="{{ route('siswa.materi.show', $material) }}">{{ $material->title }}</a>
+                        </h4>
+                        <p class="text-xs text-zinc-500 line-clamp-2">
+                            {{ \Illuminate\Support\Str::limit(strip_tags(\Illuminate\Support\Str::markdown($material->content)), 100) }}
+                        </p>
+                        <div class="flex items-center justify-between text-[11px] text-zinc-400 pt-1">
+                            <span>Mentor: {{ $material->author?->name ?? 'Mentor' }}</span>
+                            <span>{{ $material->category?->name ?? 'Umum' }}</span>
+                        </div>
                     </div>
-                </div>
-
-                <div class="space-y-2">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Modul Teks</span>
-                    <h4 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 hover:underline">
-                        <a href="/siswa/materi/show">Dasar Web Hacking: Cookie Tampering & Session Hijacking</a>
-                    </h4>
-                    <p class="text-xs text-zinc-500">Memahami bagaimana cookie autentikasi disimpan di browser dan cara mengujinya.</p>
-                    <div class="flex items-center justify-between text-[11px] text-zinc-400 pt-1">
-                        <span>Mentor: Faiq R. (Alumni)</span>
-                        <span>20 Menit</span>
-                    </div>
-                </div>
+                @empty
+                    <p class="text-xs text-zinc-500 text-center py-4">Belum ada modul materi yang dipublikasikan.</p>
+                @endforelse
             </div>
         </div>
     </div>
 </div>
 @endsection
-
