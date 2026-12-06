@@ -23,6 +23,14 @@
                 <span>SiberLatih <span class="text-xs px-2 py-0.5 rounded-full font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800">SMKN 4</span></span>
             </a>
             <p class="text-xs text-zinc-500">Platform Pembinaan & Latihan Capture The Flag</p>
+            @auth
+                <form action="{{ route('logout') }}" method="POST" class="mt-3">
+                    @csrf
+                    <button type="submit" class="text-xs font-semibold text-zinc-600 underline underline-offset-4 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100">
+                        Keluar dari akun
+                    </button>
+                </form>
+            @endauth
         </div>
 
         @yield('content')

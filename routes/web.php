@@ -2,26 +2,32 @@
 
 use Illuminate\Support\Facades\Route;
 
+require __DIR__.'/auth.php';
+
 Route::get('/', function () {
     return view('welcome');
 });
 
-Route::prefix('auth')->group(function () {
-    Route::get('/login', function () {
-        return view('auth.login');
-    });
-    Route::get('/register-siswa', function () {
-        return view('auth.register-siswa');
-    });
-    Route::get('/register-mentor', function () {
-        return view('auth.register-mentor');
-    });
-});
+Route::get('/dashboard', function () {
+    $user = request()->user();
+    $routeName = match ($user->role) {
+        'siswa' => 'siswa.dashboard',
+        'mentor' => $user->mentorProfile?->status === 'approved'
+            ? 'mentor.dashboard'
+            : 'mentor.status',
+        'pembina' => 'pembina.dashboard',
+        default => null,
+    };
 
-Route::prefix('siswa')->group(function () {
+    abort_if($routeName === null, 403);
+
+    return redirect()->route($routeName);
+})->middleware('auth')->name('dashboard');
+
+Route::prefix('siswa')->middleware(['auth', 'role:siswa'])->group(function () {
     Route::get('/dashboard', function () {
         return view('siswa.dashboard');
-    });
+    })->name('siswa.dashboard');
     Route::get('/materi', function () {
         return view('siswa.materi.index');
     });
@@ -39,13 +45,10 @@ Route::prefix('siswa')->group(function () {
     });
 });
 
-Route::prefix('mentor')->group(function () {
+Route::prefix('mentor')->middleware(['auth', 'role:mentor', 'mentor.approved'])->group(function () {
     Route::get('/dashboard', function () {
         return view('mentor.dashboard');
-    });
-    Route::get('/status-pengajuan', function () {
-        return view('mentor.status-pengajuan');
-    });
+    })->name('mentor.dashboard');
     Route::get('/challenges', function () {
         return view('mentor.challenges.index');
     });
@@ -66,10 +69,10 @@ Route::prefix('mentor')->group(function () {
     });
 });
 
-Route::prefix('pembina')->group(function () {
+Route::prefix('pembina')->middleware(['auth', 'role:pembina'])->group(function () {
     Route::get('/dashboard', function () {
         return view('pembina.dashboard');
-    });
+    })->name('pembina.dashboard');
     Route::get('/mentor', function () {
         return view('pembina.mentor.index');
     });
