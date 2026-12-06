@@ -11,6 +11,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class StudentProfile extends Model
 {
     use HasFactory;
+
+    protected $primaryKey = 'user_id';
+
+    public $incrementing = false;
+
     protected function casts(): array
     {
         return [
