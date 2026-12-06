@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 
 require __DIR__.'/auth.php';
+require __DIR__.'/siswa.php';
 
 Route::get('/', function () {
     return view('welcome');
@@ -23,27 +24,6 @@ Route::get('/dashboard', function () {
 
     return redirect()->route($routeName);
 })->middleware('auth')->name('dashboard');
-
-Route::prefix('siswa')->middleware(['auth', 'role:siswa'])->group(function () {
-    Route::get('/dashboard', function () {
-        return view('siswa.dashboard');
-    })->name('siswa.dashboard');
-    Route::get('/materi', function () {
-        return view('siswa.materi.index');
-    });
-    Route::get('/materi/show', function () {
-        return view('siswa.materi.show');
-    });
-    Route::get('/challenges', function () {
-        return view('siswa.challenges.index');
-    });
-    Route::get('/challenges/show', function () {
-        return view('siswa.challenges.show');
-    });
-    Route::get('/leaderboard', function () {
-        return view('siswa.leaderboard');
-    });
-});
 
 Route::prefix('mentor')->middleware(['auth', 'role:mentor', 'mentor.approved'])->group(function () {
     Route::get('/dashboard', function () {
