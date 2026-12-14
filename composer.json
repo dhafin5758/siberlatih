@@ -47,7 +47,19 @@
         ],
         "test": [
             "@php artisan config:clear --ansi @no_additional_args",
-            "@php artisan test"
+            "@php -d extension=pdo_sqlite -d extension=fileinfo vendor/bin/phpunit"
+        ],
+        "test:unit": [
+            "@php -d extension=pdo_sqlite -d extension=fileinfo vendor/bin/phpunit --testsuite=Unit"
+        ],
+        "test:integration": [
+            "@php -d extension=pdo_sqlite -d extension=fileinfo vendor/bin/phpunit --testsuite=Integration"
+        ],
+        "test:feature": [
+            "@php -d extension=pdo_sqlite -d extension=fileinfo vendor/bin/phpunit --testsuite=Feature"
+        ],
+        "test:system": [
+            "@php -d extension=pdo_sqlite -d extension=fileinfo vendor/bin/phpunit --testsuite=System"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
