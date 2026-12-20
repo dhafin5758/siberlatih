@@ -5,17 +5,22 @@ namespace App\Http\Controllers\Mentor;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Mentor\StoreChallengeRequest;
 use App\Http\Requests\Mentor\UpdateChallengeRequest;
-use App\Models\ActivityLog;
 use App\Models\Category;
 use App\Models\Challenge;
 use App\Models\Material;
+use App\Services\ActivityLogService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Throwable;
 
 class ChallengeController extends Controller
 {
+    public function __construct(private readonly ActivityLogService $activityLogs) {}
+
     public function index(Request $request): View
     {
         $query = Challenge::query()
@@ -48,36 +53,43 @@ class ChallengeController extends Controller
     public function store(StoreChallengeRequest $request): RedirectResponse
     {
         $data = $request->validated();
-        $userId = $request->user()->id;
+        $actor = $request->user();
+        $attachmentPath = $this->storeAttachment($request);
 
-        $attachmentPath = null;
-        if ($request->hasFile('attachment')) {
-            $attachmentPath = $request->file('attachment')->store('challenges', 'public');
+        try {
+            $challenge = DB::transaction(function () use ($data, $actor, $attachmentPath): Challenge {
+                $challenge = Challenge::query()->create([
+                    'category_id' => $data['category_id'],
+                    'author_id' => $actor->id,
+                    'updated_by' => $actor->id,
+                    'title' => $data['title'],
+                    'description' => $data['description'],
+                    'points' => $data['points'],
+                    'flag_encrypted' => $data['flag'],
+                    'attachment_path' => $attachmentPath,
+                    'status' => $data['status'],
+                ]);
+
+                if (! empty($data['material_ids'])) {
+                    $challenge->materials()->sync($data['material_ids']);
+                }
+
+                $action = $challenge->status === 'published' ? 'challenge_published' : 'challenge_created';
+                $this->activityLogs->log($actor, $action, $challenge, [
+                    'title' => $challenge->title,
+                    'status' => $challenge->status,
+                    'points' => $challenge->points,
+                ]);
+
+                return $challenge;
+            });
+        } catch (Throwable $exception) {
+            if ($attachmentPath !== null) {
+                Storage::disk('public')->delete($attachmentPath);
+            }
+
+            throw $exception;
         }
-
-        $challenge = Challenge::query()->create([
-            'category_id' => $data['category_id'],
-            'author_id' => $userId,
-            'updated_by' => $userId,
-            'title' => $data['title'],
-            'description' => $data['description'],
-            'points' => $data['points'],
-            'flag_encrypted' => $data['flag'],
-            'attachment_path' => $attachmentPath,
-            'status' => $data['status'],
-        ]);
-
-        if (! empty($data['material_ids'])) {
-            $challenge->materials()->sync($data['material_ids']);
-        }
-
-        ActivityLog::query()->create([
-            'user_id' => $userId,
-            'action' => $challenge->status === 'published' ? 'challenge_published' : 'challenge_created',
-            'target_type' => Challenge::class,
-            'target_id' => $challenge->id,
-            'meta' => ['title' => $challenge->title, 'status' => $challenge->status, 'points' => $challenge->points],
-        ]);
 
         return redirect()
             ->route('mentor.challenges.index')
@@ -96,12 +108,11 @@ class ChallengeController extends Controller
     public function update(UpdateChallengeRequest $request, Challenge $challenge): RedirectResponse
     {
         $data = $request->validated();
-        $userId = $request->user()->id;
-        $previousStatus = $challenge->status;
+        $actor = $request->user();
 
         $payload = [
             'category_id' => $data['category_id'],
-            'updated_by' => $userId,
+            'updated_by' => $actor->id,
             'title' => $data['title'],
             'description' => $data['description'],
             'points' => $data['points'],
@@ -112,57 +123,67 @@ class ChallengeController extends Controller
             $payload['flag_encrypted'] = $data['flag'];
         }
 
-        if ($request->hasFile('attachment')) {
-            if ($challenge->attachment_path && Storage::disk('public')->exists($challenge->attachment_path)) {
-                Storage::disk('public')->delete($challenge->attachment_path);
-            }
-            $payload['attachment_path'] = $request->file('attachment')->store('challenges', 'public');
+        $attachmentPath = $this->storeAttachment($request);
+        if ($attachmentPath !== null) {
+            $payload['attachment_path'] = $attachmentPath;
         }
 
-        // BR-05: Kolaborasi mentor tidak pernah mengubah author_id
-        $challenge->update($payload);
-        $challenge->materials()->sync($data['material_ids'] ?? []);
+        try {
+            $oldAttachmentPath = DB::transaction(function () use ($challenge, $payload, $data, $actor): ?string {
+                $lockedChallenge = Challenge::query()->lockForUpdate()->findOrFail($challenge->getKey());
+                $previousStatus = $lockedChallenge->status;
+                $oldAttachmentPath = $lockedChallenge->attachment_path;
+                $lockedChallenge->update($payload);
+                $lockedChallenge->materials()->sync($data['material_ids'] ?? []);
 
-        $action = $previousStatus !== 'published' && $challenge->status === 'published'
-            ? 'challenge_published'
-            : 'challenge_updated';
+                $action = $previousStatus !== 'published' && $lockedChallenge->status === 'published'
+                    ? 'challenge_published'
+                    : 'challenge_updated';
 
-        ActivityLog::query()->create([
-            'user_id' => $userId,
-            'action' => $action,
-            'target_type' => Challenge::class,
-            'target_id' => $challenge->id,
-            'meta' => [
-                'title' => $challenge->title,
-                'status' => $challenge->status,
-                'collaborative_edit' => $challenge->author_id !== $userId,
-            ],
-        ]);
+                $this->activityLogs->log($actor, $action, $lockedChallenge, [
+                    'title' => $lockedChallenge->title,
+                    'status' => $lockedChallenge->status,
+                    'collaborative_edit' => $lockedChallenge->author_id !== $actor->id,
+                ]);
+
+                return $oldAttachmentPath;
+            });
+        } catch (Throwable $exception) {
+            if ($attachmentPath !== null) {
+                Storage::disk('public')->delete($attachmentPath);
+            }
+
+            throw $exception;
+        }
+
+        if ($attachmentPath !== null && $oldAttachmentPath !== null) {
+            Storage::disk('public')->delete($oldAttachmentPath);
+        }
 
         return redirect()
             ->route('mentor.challenges.index')
-            ->with('status', "Challenge \"{$challenge->title}\" berhasil diperbarui.");
+            ->with('status', "Challenge \"{$data['title']}\" berhasil diperbarui.");
     }
 
     public function toggleHide(Request $request, Challenge $challenge): RedirectResponse
     {
-        $userId = $request->user()->id;
-        $newStatus = $challenge->status === 'hidden' ? 'published' : 'hidden';
+        $actor = $request->user();
 
-        $challenge->update([
-            'status' => $newStatus,
-            'updated_by' => $userId,
-        ]);
+        $challenge = DB::transaction(function () use ($challenge, $actor): Challenge {
+            $challenge = Challenge::query()->lockForUpdate()->findOrFail($challenge->getKey());
+            $newStatus = $challenge->status === 'hidden' ? 'published' : 'hidden';
+            $challenge->update(['status' => $newStatus, 'updated_by' => $actor->id]);
 
-        ActivityLog::query()->create([
-            'user_id' => $userId,
-            'action' => $newStatus === 'hidden' ? 'challenge_hidden' : 'challenge_unhidden',
-            'target_type' => Challenge::class,
-            'target_id' => $challenge->id,
-            'meta' => ['title' => $challenge->title, 'status' => $newStatus],
-        ]);
+            $action = $newStatus === 'hidden' ? 'challenge_hidden' : 'challenge_unhidden';
+            $this->activityLogs->log($actor, $action, $challenge, [
+                'title' => $challenge->title,
+                'status' => $newStatus,
+            ]);
 
-        $label = $newStatus === 'hidden' ? 'disembunyikan' : 'ditampilkan kembali';
+            return $challenge;
+        });
+
+        $label = $challenge->status === 'hidden' ? 'disembunyikan' : 'ditampilkan kembali';
 
         return redirect()
             ->route('mentor.challenges.index')
@@ -171,23 +192,33 @@ class ChallengeController extends Controller
 
     public function close(Request $request, Challenge $challenge): RedirectResponse
     {
-        $userId = $request->user()->id;
+        $actor = $request->user();
 
-        $challenge->update([
-            'status' => 'closed',
-            'updated_by' => $userId,
-        ]);
-
-        ActivityLog::query()->create([
-            'user_id' => $userId,
-            'action' => 'challenge_closed',
-            'target_type' => Challenge::class,
-            'target_id' => $challenge->id,
-            'meta' => ['title' => $challenge->title],
-        ]);
+        DB::transaction(function () use ($challenge, $actor): void {
+            $challenge = Challenge::query()->lockForUpdate()->findOrFail($challenge->getKey());
+            if ($challenge->status !== 'closed') {
+                $challenge->update(['status' => 'closed', 'updated_by' => $actor->id]);
+                $this->activityLogs->log($actor, 'challenge_closed', $challenge, ['title' => $challenge->title]);
+            }
+        });
 
         return redirect()
             ->route('mentor.challenges.index')
             ->with('status', "Challenge \"{$challenge->title}\" berhasil ditutup.");
+    }
+
+    private function storeAttachment(Request $request): ?string
+    {
+        $attachment = $request->file('attachment');
+        if ($attachment === null) {
+            return null;
+        }
+
+        $path = $attachment->store('challenges', 'public');
+        if ($path === false) {
+            throw ValidationException::withMessages(['attachment' => 'Lampiran tidak dapat disimpan.']);
+        }
+
+        return $path;
     }
 }

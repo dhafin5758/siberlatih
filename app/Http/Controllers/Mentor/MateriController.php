@@ -5,15 +5,18 @@ namespace App\Http\Controllers\Mentor;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Mentor\StoreMaterialRequest;
 use App\Http\Requests\Mentor\UpdateMaterialRequest;
-use App\Models\ActivityLog;
 use App\Models\Category;
 use App\Models\Material;
+use App\Services\ActivityLogService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class MateriController extends Controller
 {
+    public function __construct(private readonly ActivityLogService $activityLogs) {}
+
     public function index(Request $request): View
     {
         $query = Material::query()
@@ -44,25 +47,24 @@ class MateriController extends Controller
     public function store(StoreMaterialRequest $request): RedirectResponse
     {
         $data = $request->validated();
-        $userId = $request->user()->id;
+        $actor = $request->user();
 
-        $material = Material::query()->create([
-            'category_id' => $data['category_id'],
-            'author_id' => $userId,
-            'updated_by' => $userId,
-            'title' => $data['title'],
-            'content' => $data['content'],
-            'youtube_url' => $data['youtube_url'] ?? null,
-            'status' => $data['status'],
-        ]);
+        $material = DB::transaction(function () use ($data, $actor): Material {
+            $material = Material::query()->create([
+                'category_id' => $data['category_id'],
+                'author_id' => $actor->id,
+                'updated_by' => $actor->id,
+                'title' => $data['title'],
+                'content' => $data['content'],
+                'youtube_url' => $data['youtube_url'] ?? null,
+                'status' => $data['status'],
+            ]);
 
-        ActivityLog::query()->create([
-            'user_id' => $userId,
-            'action' => $material->status === 'published' ? 'material_published' : 'material_created',
-            'target_type' => Material::class,
-            'target_id' => $material->id,
-            'meta' => ['title' => $material->title, 'status' => $material->status],
-        ]);
+            $action = $material->status === 'published' ? 'material_published' : 'material_created';
+            $this->activityLogs->log($actor, $action, $material, ['title' => $material->title, 'status' => $material->status]);
+
+            return $material;
+        });
 
         return redirect()
             ->route('mentor.materi.index')
@@ -80,34 +82,32 @@ class MateriController extends Controller
     public function update(UpdateMaterialRequest $request, Material $material): RedirectResponse
     {
         $data = $request->validated();
-        $userId = $request->user()->id;
-        $previousStatus = $material->status;
+        $actor = $request->user();
 
-        // BR-05: Kolaborasi mentor tidak pernah mengubah author_id
-        $material->update([
-            'category_id' => $data['category_id'],
-            'updated_by' => $userId,
-            'title' => $data['title'],
-            'content' => $data['content'],
-            'youtube_url' => $data['youtube_url'] ?? null,
-            'status' => $data['status'],
-        ]);
+        $material = DB::transaction(function () use ($material, $data, $actor): Material {
+            $material = Material::query()->lockForUpdate()->findOrFail($material->getKey());
+            $previousStatus = $material->status;
+            $material->update([
+                'category_id' => $data['category_id'],
+                'updated_by' => $actor->id,
+                'title' => $data['title'],
+                'content' => $data['content'],
+                'youtube_url' => $data['youtube_url'] ?? null,
+                'status' => $data['status'],
+            ]);
 
-        $action = $previousStatus !== 'published' && $material->status === 'published'
-            ? 'material_published'
-            : 'material_updated';
+            $action = $previousStatus !== 'published' && $material->status === 'published'
+                ? 'material_published'
+                : 'material_updated';
 
-        ActivityLog::query()->create([
-            'user_id' => $userId,
-            'action' => $action,
-            'target_type' => Material::class,
-            'target_id' => $material->id,
-            'meta' => [
+            $this->activityLogs->log($actor, $action, $material, [
                 'title' => $material->title,
                 'status' => $material->status,
-                'collaborative_edit' => $material->author_id !== $userId,
-            ],
-        ]);
+                'collaborative_edit' => $material->author_id !== $actor->id,
+            ]);
+
+            return $material;
+        });
 
         return redirect()
             ->route('mentor.materi.index')
@@ -116,23 +116,20 @@ class MateriController extends Controller
 
     public function toggleHide(Request $request, Material $material): RedirectResponse
     {
-        $userId = $request->user()->id;
-        $newStatus = $material->status === 'hidden' ? 'published' : 'hidden';
+        $actor = $request->user();
 
-        $material->update([
-            'status' => $newStatus,
-            'updated_by' => $userId,
-        ]);
+        $material = DB::transaction(function () use ($material, $actor): Material {
+            $material = Material::query()->lockForUpdate()->findOrFail($material->getKey());
+            $newStatus = $material->status === 'hidden' ? 'published' : 'hidden';
+            $material->update(['status' => $newStatus, 'updated_by' => $actor->id]);
 
-        ActivityLog::query()->create([
-            'user_id' => $userId,
-            'action' => $newStatus === 'hidden' ? 'material_hidden' : 'material_unhidden',
-            'target_type' => Material::class,
-            'target_id' => $material->id,
-            'meta' => ['title' => $material->title, 'status' => $newStatus],
-        ]);
+            $action = $newStatus === 'hidden' ? 'material_hidden' : 'material_unhidden';
+            $this->activityLogs->log($actor, $action, $material, ['title' => $material->title, 'status' => $newStatus]);
 
-        $label = $newStatus === 'hidden' ? 'disembunyikan' : 'ditampilkan kembali';
+            return $material;
+        });
+
+        $label = $material->status === 'hidden' ? 'disembunyikan' : 'ditampilkan kembali';
 
         return redirect()
             ->route('mentor.materi.index')

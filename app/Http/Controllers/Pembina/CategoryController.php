@@ -5,14 +5,17 @@ namespace App\Http\Controllers\Pembina;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Pembina\StoreCategoryRequest;
 use App\Http\Requests\Pembina\UpdateCategoryRequest;
-use App\Models\ActivityLog;
 use App\Models\Category;
+use App\Services\ActivityLogService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class CategoryController extends Controller
 {
+    public function __construct(private readonly ActivityLogService $activityLogs) {}
+
     public function index(): View
     {
         $categories = Category::query()
@@ -29,18 +32,16 @@ class CategoryController extends Controller
     {
         $data = $request->validated();
 
-        $category = Category::query()->create([
-            'name' => $data['name'],
-            'is_active' => $data['is_active'] ?? true,
-        ]);
+        $category = DB::transaction(function () use ($data, $request): Category {
+            $category = Category::query()->create([
+                'name' => $data['name'],
+                'is_active' => $data['is_active'] ?? true,
+            ]);
 
-        ActivityLog::query()->create([
-            'user_id' => $request->user()->id,
-            'action' => 'category_created',
-            'target_type' => Category::class,
-            'target_id' => $category->id,
-            'meta' => ['name' => $category->name],
-        ]);
+            $this->activityLogs->log($request->user(), 'category_created', $category, ['name' => $category->name]);
+
+            return $category;
+        });
 
         return redirect()
             ->route('pembina.categories.index')
@@ -51,18 +52,16 @@ class CategoryController extends Controller
     {
         $data = $request->validated();
 
-        $category->update([
-            'name' => $data['name'],
-            'is_active' => array_key_exists('is_active', $data) ? (bool) $data['is_active'] : $category->is_active,
-        ]);
-
-        ActivityLog::query()->create([
-            'user_id' => $request->user()->id,
-            'action' => 'category_updated',
-            'target_type' => Category::class,
-            'target_id' => $category->id,
-            'meta' => ['name' => $category->name, 'is_active' => $category->is_active],
-        ]);
+        DB::transaction(function () use ($category, $data, $request): void {
+            $category->update([
+                'name' => $data['name'],
+                'is_active' => array_key_exists('is_active', $data) ? (bool) $data['is_active'] : $category->is_active,
+            ]);
+            $this->activityLogs->log($request->user(), 'category_updated', $category, [
+                'name' => $category->name,
+                'is_active' => $category->is_active,
+            ]);
+        });
 
         return redirect()
             ->route('pembina.categories.index')
@@ -71,17 +70,14 @@ class CategoryController extends Controller
 
     public function toggleActive(Request $request, Category $category): RedirectResponse
     {
-        $category->update([
-            'is_active' => ! $category->is_active,
-        ]);
+        $category = DB::transaction(function () use ($category, $request): Category {
+            $category = Category::query()->lockForUpdate()->findOrFail($category->getKey());
+            $category->update(['is_active' => ! $category->is_active]);
+            $action = $category->is_active ? 'category_activated' : 'category_deactivated';
+            $this->activityLogs->log($request->user(), $action, $category, ['name' => $category->name]);
 
-        ActivityLog::query()->create([
-            'user_id' => $request->user()->id,
-            'action' => $category->is_active ? 'category_activated' : 'category_deactivated',
-            'target_type' => Category::class,
-            'target_id' => $category->id,
-            'meta' => ['name' => $category->name],
-        ]);
+            return $category;
+        });
 
         $label = $category->is_active ? 'diaktifkan' : 'dinonaktifkan';
 
@@ -99,16 +95,10 @@ class CategoryController extends Controller
         }
 
         $name = $category->name;
-        $id = $category->id;
-        $category->delete();
-
-        ActivityLog::query()->create([
-            'user_id' => $request->user()->id,
-            'action' => 'category_deleted',
-            'target_type' => Category::class,
-            'target_id' => $id,
-            'meta' => ['name' => $name],
-        ]);
+        DB::transaction(function () use ($category, $name, $request): void {
+            $category->delete();
+            $this->activityLogs->log($request->user(), 'category_deleted', $category, ['name' => $name]);
+        });
 
         return redirect()
             ->route('pembina.categories.index')

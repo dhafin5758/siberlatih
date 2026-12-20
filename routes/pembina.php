@@ -1,15 +1,14 @@
 <?php
 
 use App\Http\Controllers\Pembina\CategoryController;
+use App\Http\Controllers\Pembina\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('pembina')
     ->name('pembina.')
     ->middleware(['auth', 'role:pembina'])
     ->group(function () {
-        Route::get('/dashboard', function () {
-            return view('pembina.dashboard');
-        })->name('dashboard');
+        Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
         // DEV-04 (Faiq): CRUD Master Kategori
         Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
