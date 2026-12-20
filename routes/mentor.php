@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Mentor\ChallengeController;
+use App\Http\Controllers\Mentor\DashboardController;
 use App\Http\Controllers\Mentor\MateriController;
 use Illuminate\Support\Facades\Route;
 
@@ -8,9 +9,7 @@ Route::prefix('mentor')
     ->name('mentor.')
     ->middleware(['auth', 'role:mentor', 'mentor.approved'])
     ->group(function () {
-        Route::get('/dashboard', function () {
-            return view('mentor.dashboard');
-        })->name('dashboard');
+        Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
         // DEV-04 (Faiq): CRUD Modul Materi & Kolaborasi Mentor
         Route::get('/materi', [MateriController::class, 'index'])->name('materi.index');

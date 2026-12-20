@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\ActivityLog;
 use App\Models\Challenge;
 use App\Models\Solve;
 use App\Models\StudentProfile;
@@ -12,6 +11,8 @@ use Illuminate\Support\Facades\DB;
 
 class FlagValidationService
 {
+    public function __construct(private readonly ActivityLogService $activityLogs = new ActivityLogService) {}
+
     /**
      * Validasi flag exact-match case-sensitive, catat solve satu kali, dan perbarui skor siswa.
      *
@@ -74,17 +75,10 @@ class FlagValidationService
                     ]);
                 }
 
-                ActivityLog::query()->create([
-                    'user_id' => $user->id,
-                    'action' => 'flag_solved',
-                    'target_type' => Challenge::class,
-                    'target_id' => $challenge->id,
-                    'meta' => [
-                        'challenge_title' => $challenge->title,
-                        'points_awarded' => $pointsAwarded,
-                    ],
-                    'created_at' => $solvedAt,
-                ]);
+                $this->activityLogs->log($user, 'flag_solved', $challenge, [
+                    'challenge_title' => $challenge->title,
+                    'points_awarded' => $pointsAwarded,
+                ], $solvedAt);
 
                 return [
                     'success' => true,
