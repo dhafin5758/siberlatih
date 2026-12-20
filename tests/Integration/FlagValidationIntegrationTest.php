@@ -24,8 +24,10 @@ class FlagValidationIntegrationTest extends TestCase
 
         StudentProfile::query()->create([
             'user_id' => $student->id,
-            'nisn' => '2026001',
+            'nisn' => '2026000001',
             'jurusan' => 'RPL',
+            'kelas' => 'XI-1',
+            'angkatan' => '2025',
             'total_points' => 0,
         ]);
 
@@ -35,8 +37,7 @@ class FlagValidationIntegrationTest extends TestCase
 
         $category = Category::query()->create([
             'name' => 'Web Security',
-            'slug' => 'web-security',
-            'type' => 'challenge',
+            'is_active' => true,
         ]);
 
         $challenge = Challenge::query()->create([
@@ -44,9 +45,7 @@ class FlagValidationIntegrationTest extends TestCase
             'author_id' => $mentor->id,
             'updated_by' => $mentor->id,
             'title' => 'Integration SQLi',
-            'slug' => 'integration-sqli',
             'description' => 'Test challenge description',
-            'difficulty' => 'easy',
             'points' => $points,
             'flag_encrypted' => $flag,
             'status' => 'published',

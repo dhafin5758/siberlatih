@@ -18,8 +18,7 @@ class StudentJourneySystemTest extends TestCase
 
         $category = Category::query()->create([
             'name' => 'Cryptography',
-            'slug' => 'cryptography',
-            'type' => 'challenge',
+            'is_active' => true,
         ]);
 
         $challenge = Challenge::query()->create([
@@ -27,22 +26,21 @@ class StudentJourneySystemTest extends TestCase
             'author_id' => $mentor->id,
             'updated_by' => $mentor->id,
             'title' => 'Caesar Cipher',
-            'slug' => 'caesar-cipher',
             'description' => 'Decode the secret message.',
-            'difficulty' => 'easy',
             'points' => 100,
             'flag_encrypted' => 'CTF{caesar_decoded}',
             'status' => 'published',
         ]);
 
         // 1. Register as a student
-        $registerResponse = $this->post('/register/siswa', [
+        $registerResponse = $this->post('/auth/register-siswa', [
             'name' => 'Siswa System Test',
             'email' => 'siswa.system@example.com',
             'password' => 'Password123!',
-            'password_confirmation' => 'Password123!',
-            'nisn' => '99887766',
+            'nisn' => '0069988776',
             'jurusan' => 'TKJ',
+            'kelas' => 'XI-1',
+            'angkatan' => '2025',
         ]);
 
         $registerResponse->assertRedirect('/siswa/dashboard');
@@ -54,7 +52,7 @@ class StudentJourneySystemTest extends TestCase
         $dashboardResponse->assertSee('Caesar Cipher');
 
         // 3. Submit flag
-        $submitResponse = $this->postJson("/siswa/challenges/{$challenge->slug}/submit-flag", [
+        $submitResponse = $this->postJson("/siswa/challenges/{$challenge->id}/submit-flag", [
             'flag' => 'CTF{caesar_decoded}',
         ]);
 
@@ -67,8 +65,8 @@ class StudentJourneySystemTest extends TestCase
             ]);
 
         // 4. Logout
-        $logoutResponse = $this->post('/logout');
-        $logoutResponse->assertRedirect('/');
+        $logoutResponse = $this->post('/auth/logout');
+        $logoutResponse->assertRedirect('/auth/login');
         $this->assertGuest();
     }
 }
