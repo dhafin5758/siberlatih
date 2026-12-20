@@ -23,12 +23,15 @@
 
     <div class="grid gap-6 lg:grid-cols-2">
         <section class="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-            <h2 class="text-lg font-bold tracking-tight">Pengajuan Mentor Terbaru</h2>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-lg font-bold tracking-tight">Pengajuan Mentor Terbaru</h2>
+                <a href="{{ route('pembina.mentor.index', ['status' => 'pending']) }}" class="text-sm underline underline-offset-4">Lihat pengajuan</a>
+            </div>
             <ul class="mt-3 divide-y divide-zinc-100 dark:divide-zinc-800">
                 @forelse ($pendingMentors as $profile)
                     <li class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-3 text-sm">
                         <div>
-                            <p class="font-medium">{{ $profile->user->name }}</p>
+                            <a href="{{ route('pembina.mentor.show', $profile) }}" class="font-medium hover:underline">{{ $profile->user->name }}</a>
                             @if ($profile->mentor_type)
                                 <p class="text-xs text-zinc-500">{{ ucfirst($profile->mentor_type) }}</p>
                             @endif
@@ -44,37 +47,17 @@
         </section>
 
         <section class="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-            <h2 class="text-lg font-bold tracking-tight">Aktivitas Terbaru</h2>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-lg font-bold tracking-tight">Aktivitas Terbaru</h2>
+                <a href="{{ route('pembina.activity-logs.index') }}" class="text-sm underline underline-offset-4">Lihat log</a>
+            </div>
             <ul class="mt-3 divide-y divide-zinc-100 dark:divide-zinc-800">
                 @forelse ($recentActivity as $activity)
-                    @php
-                        $action = match ($activity->action) {
-                            'challenge_created' => 'membuat challenge',
-                            'challenge_updated' => 'memperbarui challenge',
-                            'challenge_published' => 'mempublikasikan challenge',
-                            'challenge_hidden' => 'menyembunyikan challenge',
-                            'challenge_unhidden' => 'menampilkan kembali challenge',
-                            'challenge_closed' => 'menutup challenge',
-                            'flag_solved' => 'menyelesaikan challenge',
-                            'material_created' => 'membuat materi',
-                            'material_updated' => 'memperbarui materi',
-                            'material_published' => 'mempublikasikan materi',
-                            'material_hidden' => 'menyembunyikan materi',
-                            'material_unhidden' => 'menampilkan kembali materi',
-                            'category_created' => 'membuat kategori',
-                            'category_updated' => 'memperbarui kategori',
-                            'category_activated' => 'mengaktifkan kategori',
-                            'category_deactivated' => 'menonaktifkan kategori',
-                            'category_deleted' => 'menghapus kategori',
-                            default => 'mencatat aktivitas',
-                        };
-                        $targetName = $activity->meta['title'] ?? $activity->meta['challenge_title'] ?? $activity->meta['name'] ?? null;
-                    @endphp
                     <li class="py-3 text-sm">
                         <p>
                             <span class="font-medium">{{ $activity->user->name }}</span>
-                            {{ $action }}
-                            @if (is_string($targetName))
+                            {{ $activity->actionLabel() }}
+                            @if ($targetName = $activity->targetLabel())
                                 <span class="font-medium">{{ $targetName }}</span>
                             @endif
                         </p>
