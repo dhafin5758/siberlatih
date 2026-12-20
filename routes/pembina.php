@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Pembina\CategoryController;
 use App\Http\Controllers\Pembina\DashboardController;
+use App\Http\Controllers\Pembina\ReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('pembina')
@@ -31,16 +32,10 @@ Route::prefix('pembina')
             return view('pembina.activity-logs.index');
         })->name('activity-logs.index');
 
-        // Stub DEV-09 (Faiq): Modul Laporan
+        // DEV-09 (Faiq): Modul Laporan & Ekspor PDF / Excel
         Route::prefix('laporan')->name('laporan.')->group(function () {
-            Route::get('/progres-siswa', function () {
-                return view('pembina.laporan.progres-siswa');
-            })->name('progres-siswa');
-            Route::get('/aktivitas-mentor', function () {
-                return view('pembina.laporan.aktivitas-mentor');
-            })->name('aktivitas-mentor');
-            Route::get('/rekap-challenge', function () {
-                return view('pembina.laporan.rekap-challenge');
-            })->name('rekap-challenge');
+            Route::get('/progres-siswa', [ReportController::class, 'studentProgress'])->name('progres-siswa');
+            Route::get('/aktivitas-mentor', [ReportController::class, 'mentorActivity'])->name('aktivitas-mentor');
+            Route::get('/rekap-challenge', [ReportController::class, 'challengeRecap'])->name('rekap-challenge');
         });
     });
