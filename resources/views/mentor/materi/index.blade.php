@@ -4,21 +4,27 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-zinc-200 dark:border-zinc-800">
         <div>
-            <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider">FR-06 & FR-08: Modul Materi Pembelajaran</span>
+            <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider">FR-06 & BR-05: Modul Materi & Kolaborasi Mentor</span>
             <h1 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 mt-1">Daftar Modul Materi</h1>
-            <p class="text-sm text-zinc-500">Kelola artikel Markdown, embed video YouTube tutorial, dan bahan pembinaan CTF.</p>
+            <p class="text-sm text-zinc-500">Kelola artikel Markdown, embed video YouTube tutorial, dan kolaborasi antar mentor.</p>
         </div>
         <div class="flex items-center gap-3">
-            <a href="/mentor/materi/create" class="inline-flex items-center justify-center rounded-md bg-zinc-900 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 transition-colors">
+            <a href="{{ route('mentor.materi.create') }}" class="inline-flex items-center justify-center rounded-md bg-zinc-900 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 transition-colors">
                 + Tambah Modul Baru
             </a>
         </div>
     </div>
 
+    @if (session('status'))
+        <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200">
+            {{ session('status') }}
+        </div>
+    @endif
+
     <div class="rounded-xl border border-zinc-200 bg-white shadow-sm overflow-hidden dark:border-zinc-800 dark:bg-zinc-900">
         <div class="p-4 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between">
-            <h3 class="font-bold text-sm text-zinc-900 dark:text-zinc-100">Semua Materi Terpublikasi</h3>
-            <span class="text-xs text-zinc-400">Total 3 Modul</span>
+            <h3 class="font-bold text-sm text-zinc-900 dark:text-zinc-100">Semua Materi</h3>
+            <span class="text-xs text-zinc-400">Total {{ $materials->count() }} Modul</span>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
@@ -26,51 +32,58 @@
                     <tr>
                         <th class="py-3 px-4">Judul Modul</th>
                         <th class="py-3 px-4">Kategori</th>
-                        <th class="py-3 px-4">Format</th>
+                        <th class="py-3 px-4">Status</th>
                         <th class="py-3 px-4">Author Asli</th>
-                        <th class="py-3 px-4">Tanggal Rilis</th>
+                        <th class="py-3 px-4">Terakhir Diedit</th>
                         <th class="py-3 px-4 text-right">Aksi Kolaborasi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800">
-                    <tr class="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/40">
-                        <td class="py-3 px-4 font-semibold text-zinc-900 dark:text-zinc-100">
-                            Analisis Paket Wireshark: Ekstraksi Kredensial Plaintext
-                        </td>
-                        <td class="py-3 px-4"><span class="px-2 py-0.5 rounded font-medium bg-purple-50 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300">Forensics</span></td>
-                        <td class="py-3 px-4 text-zinc-500">Teks + Video YouTube</td>
-                        <td class="py-3 px-4 text-zinc-500">Mentor Dhafin (Kamu)</td>
-                        <td class="py-3 px-4 text-zinc-400 font-mono">12 Nov 2026</td>
-                        <td class="py-3 px-4 text-right space-x-1">
-                            <a href="/siswa/materi/show" class="inline-flex items-center rounded border border-zinc-200 bg-white px-2 py-1 text-[11px] font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200">
-                                Pratinjau
-                            </a>
-                            <button type="button" class="inline-flex items-center rounded border border-zinc-200 bg-white px-2 py-1 text-[11px] font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200">
-                                Edit
-                            </button>
-                        </td>
-                    </tr>
-                    <tr class="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/40">
-                        <td class="py-3 px-4 font-semibold text-zinc-900 dark:text-zinc-100">
-                            Anatomi Kerentanan SQL Injection & Pencegahannya
-                        </td>
-                        <td class="py-3 px-4"><span class="px-2 py-0.5 rounded font-medium bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">Web</span></td>
-                        <td class="py-3 px-4 text-zinc-500">Teks / Markdown</td>
-                        <td class="py-3 px-4 text-zinc-500">Mentor Faiq</td>
-                        <td class="py-3 px-4 text-zinc-400 font-mono">10 Nov 2026</td>
-                        <td class="py-3 px-4 text-right space-x-1">
-                            <a href="/siswa/materi/show" class="inline-flex items-center rounded border border-zinc-200 bg-white px-2 py-1 text-[11px] font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200">
-                                Pratinjau
-                            </a>
-                            <button type="button" class="inline-flex items-center rounded border border-zinc-200 bg-white px-2 py-1 text-[11px] font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200">
-                                Edit Kolaborasi
-                            </button>
-                        </td>
-                    </tr>
+                    @forelse ($materials as $material)
+                        <tr class="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/40">
+                            <td class="py-3 px-4 font-semibold text-zinc-900 dark:text-zinc-100">
+                                {{ $material->title }}
+                                @if ($material->youtube_url)
+                                    <span class="ml-1 text-[10px] font-normal text-zinc-400">(+YouTube)</span>
+                                @endif
+                            </td>
+                            <td class="py-3 px-4">
+                                <span class="px-2 py-0.5 rounded font-medium bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
+                                    {{ $material->category?->name ?? '-' }}
+                                </span>
+                            </td>
+                            <td class="py-3 px-4">
+                                @if ($material->status === 'published')
+                                    <span class="px-2 py-0.5 rounded font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">Published</span>
+                                @elseif ($material->status === 'draft')
+                                    <span class="px-2 py-0.5 rounded font-medium bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">Draft</span>
+                                @else
+                                    <span class="px-2 py-0.5 rounded font-medium bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">Hidden</span>
+                                @endif
+                            </td>
+                            <td class="py-3 px-4 text-zinc-500">{{ $material->author?->name ?? '-' }}</td>
+                            <td class="py-3 px-4 text-zinc-500">{{ $material->editor?->name ?? '-' }}</td>
+                            <td class="py-3 px-4 text-right space-x-1">
+                                <a href="{{ route('mentor.materi.edit', $material) }}" class="inline-flex items-center rounded border border-zinc-200 bg-white px-2 py-1 text-[11px] font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200">
+                                    {{ $material->author_id === auth()->id() ? 'Edit' : 'Edit Kolaborasi' }}
+                                </a>
+                                <form method="POST" action="{{ route('mentor.materi.toggle-hide', $material) }}" class="inline">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="inline-flex items-center rounded border border-zinc-200 bg-white px-2 py-1 text-[11px] font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200">
+                                        {{ $material->status === 'hidden' ? 'Unhide' : 'Hide' }}
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="py-6 px-4 text-center text-zinc-500">Belum ada modul materi.</td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>
     </div>
 </div>
 @endsection
-
