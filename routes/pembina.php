@@ -1,8 +1,11 @@
 <?php
 
+use App\Http\Controllers\Pembina\ActivityLogController;
 use App\Http\Controllers\Pembina\CategoryController;
 use App\Http\Controllers\Pembina\DashboardController;
+use App\Http\Controllers\Pembina\MentorApprovalController;
 use App\Http\Controllers\Pembina\ReportController;
+use App\Http\Controllers\Pembina\StudentController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('pembina')
@@ -18,19 +21,12 @@ Route::prefix('pembina')
         Route::patch('/categories/{category}/toggle', [CategoryController::class, 'toggleActive'])->name('categories.toggle');
         Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
 
-        // Stub DEV-08 (Dzia): Panel Tata Kelola Pembina
-        Route::get('/mentor', function () {
-            return view('pembina.mentor.index');
-        })->name('mentor.index');
-        Route::get('/mentor/show', function () {
-            return view('pembina.mentor.show');
-        })->name('mentor.show');
-        Route::get('/siswa', function () {
-            return view('pembina.siswa.index');
-        })->name('siswa.index');
-        Route::get('/activity-logs', function () {
-            return view('pembina.activity-logs.index');
-        })->name('activity-logs.index');
+        Route::get('/mentor', [MentorApprovalController::class, 'index'])->name('mentor.index');
+        Route::get('/mentor/{mentorProfile}', [MentorApprovalController::class, 'show'])->name('mentor.show');
+        Route::get('/mentor/{mentorProfile}/cv', [MentorApprovalController::class, 'downloadCv'])->name('mentor.cv');
+        Route::patch('/mentor/{mentorProfile}/status', [MentorApprovalController::class, 'update'])->name('mentor.update');
+        Route::get('/siswa', StudentController::class)->name('siswa.index');
+        Route::get('/activity-logs', ActivityLogController::class)->name('activity-logs.index');
 
         // DEV-09 (Faiq): Modul Laporan & Ekspor PDF / Excel
         Route::prefix('laporan')->name('laporan.')->group(function () {
