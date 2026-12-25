@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Mentor\WriteupReviewController;
+use App\Http\Controllers\Siswa\LeaderboardController;
 use Illuminate\Support\Facades\Route;
 
 require __DIR__.'/auth.php';
@@ -41,15 +43,14 @@ Route::prefix('mentor')->middleware(['auth', 'role:mentor', 'mentor.approved'])-
     Route::get('/materi/create', function () {
         return view('mentor.materi.create');
     });
-    Route::get('/writeups', function () {
-        return view('mentor.writeups.index');
-    });
-    Route::get('/writeups/show', function () {
-        return view('mentor.writeups.show');
-    });
+    Route::get('/leaderboard', LeaderboardController::class)->name('mentor.leaderboard');
+    Route::get('/writeups', [WriteupReviewController::class, 'index'])->name('mentor.writeups.index');
+    Route::get('/writeups/{writeup}', [WriteupReviewController::class, 'show'])->name('mentor.writeups.show');
+    Route::patch('/writeups/{writeup}', [WriteupReviewController::class, 'update'])->name('mentor.writeups.update');
 });
 
 Route::prefix('pembina')->middleware(['auth', 'role:pembina'])->group(function () {
+    Route::get('/leaderboard', LeaderboardController::class)->name('pembina.leaderboard');
     Route::get('/dashboard', function () {
         return view('pembina.dashboard');
     })->name('pembina.dashboard');

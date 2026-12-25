@@ -71,7 +71,7 @@
                         <td class="py-3 px-4 text-zinc-400 font-mono">22 Nov 2026 14:02</td>
                         <td class="py-3 px-4"><span class="px-2 py-0.5 rounded font-medium bg-amber-50 text-amber-700 border border-amber-200 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300">Menunggu Review</span></td>
                         <td class="py-3 px-4 text-right">
-                            <a href="/mentor/writeups/show" class="inline-flex items-center justify-center rounded-md bg-zinc-900 px-3 py-1 font-medium text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900">
+                            <a href="{{ route('mentor.writeups.index') }}" class="inline-flex items-center justify-center rounded-md bg-zinc-900 px-3 py-1 font-medium text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900">
                                 Review &rarr;
                             </a>
                         </td>
@@ -83,7 +83,7 @@
                         <td class="py-3 px-4 text-zinc-400 font-mono">22 Nov 2026 14:20</td>
                         <td class="py-3 px-4"><span class="px-2 py-0.5 rounded font-medium bg-amber-50 text-amber-700 border border-amber-200 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300">Menunggu Review</span></td>
                         <td class="py-3 px-4 text-right">
-                            <a href="/mentor/writeups/show" class="inline-flex items-center justify-center rounded-md bg-zinc-900 px-3 py-1 font-medium text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900">
+                            <a href="{{ route('mentor.writeups.index') }}" class="inline-flex items-center justify-center rounded-md bg-zinc-900 px-3 py-1 font-medium text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900">
                                 Review &rarr;
                             </a>
                         </td>

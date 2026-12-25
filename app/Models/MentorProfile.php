@@ -12,6 +12,10 @@ class MentorProfile extends Model
 {
     use HasFactory;
 
+    protected $primaryKey = 'user_id';
+
+    public $incrementing = false;
+
     protected function casts(): array
     {
         return [

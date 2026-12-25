@@ -86,7 +86,7 @@ class ChallengeController extends Controller
         ]);
         $challenge->loadCount('solves');
 
-        $userSolve = Solve::query()
+        $userSolve = Solve::query()->with('writeup')
             ->where('user_id', $request->user()->id)
             ->where('challenge_id', $challenge->id)
             ->first();

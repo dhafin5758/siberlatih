@@ -11,6 +11,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Writeup extends Model
 {
     use HasFactory;
+
+    protected $primaryKey = 'solve_id';
+
+    public $incrementing = false;
+
     protected function casts(): array
     {
         return [

@@ -119,6 +119,21 @@
         <div class="rounded-md border border-zinc-200 bg-zinc-50 p-3 text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">
             <strong>Aturan Pengiriman (BR-03):</strong> Write-up hanya dapat dikirim setelah challenge berstatus <strong>Solved</strong>.
         </div>
+        @if(session('success')) <p class="text-emerald-600">{{ session('success') }}</p> @endif
+        @if($userSolve?->writeup)
+            <a class="underline" href="{{ route('siswa.writeups.show', $userSolve->writeup) }}">Lihat write-up dan evaluasi</a>
+            <p class="text-sm">Status: {{ ['submitted' => 'Menunggu review', 'accepted' => 'Diterima', 'needs_revision' => 'Perlu Revisi'][$userSolve->writeup->status] }}</p>
+            @if($userSolve->writeup->feedback)<p class="whitespace-pre-wrap">{{ $userSolve->writeup->feedback }}</p>@endif
+            <button disabled class="opacity-50 border rounded px-4 py-2">Write-up sudah dikirim</button>
+        @else
+            <form id="writeup-form" method="POST" action="{{ route('siswa.writeups.store', $challenge) }}" class="space-y-3 {{ $userSolve ? '' : 'hidden' }}">
+                @csrf
+                <label for="writeup-content" class="block font-semibold text-sm">Langkah penyelesaian (pengiriman final)</label>
+                <textarea id="writeup-content" name="content" required rows="6" class="w-full rounded-md border border-zinc-200 dark:border-zinc-800 bg-transparent p-3">{{ old('content') }}</textarea>
+                @error('content') <p class="text-red-600">{{ $message }}</p> @enderror
+                <button type="submit" class="rounded-md bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 px-4 py-2">Kirim write-up</button>
+            </form>
+        @endif
     </div>
 </div>
 
@@ -205,6 +220,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 showFeedback(data.message, 'success');
                 solvedBadge.classList.remove('hidden');
                 solvedBadge.classList.add('inline-flex');
+                document.getElementById('writeup-form')?.classList.remove('hidden');
                 input.disabled = true;
                 btn.disabled = true;
                 btn.textContent = 'Sudah Solved';
