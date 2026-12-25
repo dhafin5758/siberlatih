@@ -19,6 +19,8 @@ class UpdateChallengeRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string'],
             'points' => ['required', 'integer', 'min:10', 'max:10000'],
+            'difficulty' => ['nullable', Rule::in(['easy', 'medium', 'hard'])],
+            'external_url' => ['nullable', 'url:http,https', 'max:2048'],
             'flag' => ['nullable', 'string', 'max:255'],
             'status' => ['required', Rule::in(['draft', 'published', 'closed', 'hidden'])],
             'attachment' => ['nullable', 'file', 'max:20480'],

@@ -24,7 +24,7 @@
                 <th>Poin</th>
                 <th>Status</th>
                 <th>Author</th>
-                <th>Total Solve</th>
+                <th>Total Solve</th><th>Siswa berhasil (%)</th>
                 <th>Tanggal</th>
             </tr>
         </thead>
@@ -37,11 +37,11 @@
                     <td>{{ $row['points'] }}</td>
                     <td>{{ $row['status'] }}</td>
                     <td>{{ $row['author'] }}</td>
-                    <td>{{ $row['solves_count'] }}</td>
+                    <td>{{ $row['solves_count'] }}</td><td>{{ $row['success_rate'] }}</td>
                     <td>{{ $row['created_at'] }}</td>
                 </tr>
             @empty
-                <tr><td colspan="8">Tidak ada data.</td></tr>
+                <tr><td colspan="9">Tidak ada data.</td></tr>
             @endforelse
         </tbody>
     </table>

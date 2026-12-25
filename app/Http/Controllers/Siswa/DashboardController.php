@@ -28,11 +28,15 @@ class DashboardController extends Controller
                     $q->where('total_points', '>', $profile->total_points)
                         ->orWhere(function ($q2) use ($profile): void {
                             $q2->where('total_points', $profile->total_points)
-                                ->whereNotNull('last_solve_at')
-                                ->when(
-                                    $profile->last_solve_at !== null,
-                                    fn ($q3) => $q3->where('last_solve_at', '<', $profile->last_solve_at)
-                                );
+                                ->where(function ($tie) use ($profile): void {
+                                    if ($profile->last_solve_at === null) {
+                                        $tie->whereNotNull('last_solve_at')
+                                            ->orWhere(fn ($same) => $same->whereNull('last_solve_at')->where('user_id', '<', $profile->user_id));
+                                    } else {
+                                        $tie->where('last_solve_at', '<', $profile->last_solve_at)
+                                            ->orWhere(fn ($same) => $same->where('last_solve_at', $profile->last_solve_at)->where('user_id', '<', $profile->user_id));
+                                    }
+                                });
                         });
                 })
                 ->count() + 1;
@@ -48,8 +52,9 @@ class DashboardController extends Controller
             ->count();
 
         $solvedCount = count($solvedChallengeIds);
+        $publishedSolvedCount = Challenge::query()->where('status', 'published')->whereIn('id', $solvedChallengeIds)->count();
         $progressPercent = $totalPublishedChallenges > 0
-            ? (int) round(($solvedCount / $totalPublishedChallenges) * 100)
+            ? (int) round(($publishedSolvedCount / $totalPublishedChallenges) * 100)
             : 0;
 
         $acceptedWriteupsCount = Writeup::query()
@@ -59,7 +64,7 @@ class DashboardController extends Controller
 
         $pendingWriteupsCount = Writeup::query()
             ->whereHas('solve', fn ($q) => $q->where('user_id', $user->id))
-            ->where('status', 'pending')
+            ->where('status', 'submitted')
             ->count();
 
         $latestChallenges = Challenge::query()

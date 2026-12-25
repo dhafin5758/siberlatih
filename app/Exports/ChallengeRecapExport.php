@@ -6,9 +6,7 @@ use Illuminate\Support\Collection;
 
 class ChallengeRecapExport extends BaseReportExport
 {
-    public function __construct(private readonly Collection $challenges)
-    {
-    }
+    public function __construct(private readonly Collection $challenges) {}
 
     protected function sheetTitle(): string
     {
@@ -17,7 +15,7 @@ class ChallengeRecapExport extends BaseReportExport
 
     protected function headings(): array
     {
-        return ['Judul Challenge', 'Kategori', 'Kesulitan', 'Poin', 'Status', 'Author', 'Total Solve', 'Tanggal Dibuat'];
+        return ['Judul Challenge', 'Kategori', 'Kesulitan', 'Poin', 'Status', 'Author', 'Total Solve', 'Siswa berhasil (%)', 'Tanggal Dibuat'];
     }
 
     protected function rows(): array
@@ -30,6 +28,7 @@ class ChallengeRecapExport extends BaseReportExport
             $row['status'],
             $row['author'],
             $row['solves_count'],
+            $row['success_rate'],
             $row['created_at'],
         ])->all();
     }

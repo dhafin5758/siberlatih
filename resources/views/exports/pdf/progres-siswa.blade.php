@@ -23,7 +23,7 @@
                 <th>Jurusan</th>
                 <th>Kelas</th>
                 <th>Angkatan</th>
-                <th>Solves</th>
+                <th>Solves</th><th>Write-up Diterima</th>
                 <th>Total Poin</th>
                 <th>Solve Terakhir</th>
             </tr>
@@ -36,12 +36,12 @@
                     <td>{{ $row['jurusan'] }}</td>
                     <td>{{ $row['kelas'] }}</td>
                     <td>{{ $row['angkatan'] }}</td>
-                    <td>{{ $row['solves_count'] }}</td>
+                    <td>{{ $row['solves_count'] }}</td><td>{{ $row['accepted_writeups_count'] }}</td>
                     <td>{{ $row['points_total'] }}</td>
                     <td>{{ $row['last_solve_at'] ?? '-' }}</td>
                 </tr>
             @empty
-                <tr><td colspan="8">Tidak ada data.</td></tr>
+                <tr><td colspan="9">Tidak ada data.</td></tr>
             @endforelse
         </tbody>
     </table>

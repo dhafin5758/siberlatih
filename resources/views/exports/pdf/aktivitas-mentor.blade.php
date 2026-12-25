@@ -24,7 +24,7 @@
                 <th>Status</th>
                 <th>Materi</th>
                 <th>Challenge</th>
-                <th>Total Aktivitas</th>
+                <th>Total Aktivitas</th><th>Write-up Direview</th>
             </tr>
         </thead>
         <tbody>
@@ -36,10 +36,10 @@
                     <td>{{ $row['status'] }}</td>
                     <td>{{ $row['materials_count'] }}</td>
                     <td>{{ $row['challenges_count'] }}</td>
-                    <td>{{ $row['activities_count'] }}</td>
+                    <td>{{ $row['activities_count'] }}</td><td>{{ $row['reviewed_writeups_count'] }}</td>
                 </tr>
             @empty
-                <tr><td colspan="7">Tidak ada data.</td></tr>
+                <tr><td colspan="8">Tidak ada data.</td></tr>
             @endforelse
         </tbody>
     </table>

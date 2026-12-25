@@ -65,6 +65,8 @@ class ChallengeController extends Controller
                     'title' => $data['title'],
                     'description' => $data['description'],
                     'points' => $data['points'],
+                    'difficulty' => $data['difficulty'] ?? null,
+                    'external_url' => $data['external_url'] ?? null,
                     'flag_encrypted' => $data['flag'],
                     'attachment_path' => $attachmentPath,
                     'status' => $data['status'],
@@ -85,7 +87,7 @@ class ChallengeController extends Controller
             });
         } catch (Throwable $exception) {
             if ($attachmentPath !== null) {
-                Storage::disk('public')->delete($attachmentPath);
+                Storage::disk('local')->delete($attachmentPath);
             }
 
             throw $exception;
@@ -116,6 +118,8 @@ class ChallengeController extends Controller
             'title' => $data['title'],
             'description' => $data['description'],
             'points' => $data['points'],
+            'difficulty' => $data['difficulty'] ?? $challenge->difficulty,
+            'external_url' => $data['external_url'] ?? null,
             'status' => $data['status'],
         ];
 
@@ -142,6 +146,7 @@ class ChallengeController extends Controller
 
                 $this->activityLogs->log($actor, $action, $lockedChallenge, [
                     'title' => $lockedChallenge->title,
+                    'previous_status' => $previousStatus,
                     'status' => $lockedChallenge->status,
                     'collaborative_edit' => $lockedChallenge->author_id !== $actor->id,
                 ]);
@@ -150,14 +155,14 @@ class ChallengeController extends Controller
             });
         } catch (Throwable $exception) {
             if ($attachmentPath !== null) {
-                Storage::disk('public')->delete($attachmentPath);
+                Storage::disk('local')->delete($attachmentPath);
             }
 
             throw $exception;
         }
 
         if ($attachmentPath !== null && $oldAttachmentPath !== null) {
-            Storage::disk('public')->delete($oldAttachmentPath);
+            Storage::disk(str_starts_with($oldAttachmentPath, 'challenge-attachments/') ? 'local' : 'public')->delete($oldAttachmentPath);
         }
 
         return redirect()
@@ -171,12 +176,14 @@ class ChallengeController extends Controller
 
         $challenge = DB::transaction(function () use ($challenge, $actor): Challenge {
             $challenge = Challenge::query()->lockForUpdate()->findOrFail($challenge->getKey());
-            $newStatus = $challenge->status === 'hidden' ? 'published' : 'hidden';
+            $previousStatus = $challenge->status;
+            $newStatus = $previousStatus === 'hidden' ? 'published' : 'hidden';
             $challenge->update(['status' => $newStatus, 'updated_by' => $actor->id]);
 
             $action = $newStatus === 'hidden' ? 'challenge_hidden' : 'challenge_unhidden';
             $this->activityLogs->log($actor, $action, $challenge, [
                 'title' => $challenge->title,
+                'previous_status' => $previousStatus,
                 'status' => $newStatus,
             ]);
 
@@ -214,7 +221,7 @@ class ChallengeController extends Controller
             return null;
         }
 
-        $path = $attachment->store('challenges', 'public');
+        $path = $attachment->store('challenge-attachments', 'local');
         if ($path === false) {
             throw ValidationException::withMessages(['attachment' => 'Lampiran tidak dapat disimpan.']);
         }

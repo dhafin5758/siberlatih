@@ -2,6 +2,8 @@
 
 namespace App\Exports;
 
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -22,14 +24,19 @@ abstract class BaseReportExport
 
     public function download(string $filename): StreamedResponse
     {
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle(mb_substr($this->sheetTitle(), 0, 31));
 
         $sheet->fromArray($this->headings(), null, 'A1');
         $rows = $this->rows();
         if (! empty($rows)) {
-            $sheet->fromArray($rows, null, 'A2');
+            foreach ($rows as $rowIndex => $row) {
+                foreach ($row as $columnIndex => $value) {
+                    $cell = Coordinate::stringFromColumnIndex($columnIndex + 1).($rowIndex + 2);
+                    $sheet->setCellValueExplicit($cell, $value, is_string($value) ? DataType::TYPE_STRING : DataType::TYPE_NUMERIC);
+                }
+            }
         }
 
         $writer = new Xlsx($spreadsheet);

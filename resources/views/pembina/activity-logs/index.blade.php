@@ -34,7 +34,7 @@
                         <td class="px-4 py-3">{{ $log->user->name }}</td>
                         <td class="px-4 py-3">{{ ucfirst($log->user->role) }}</td>
                         <td class="px-4 py-3">{{ ucfirst($log->actionLabel()) }}</td>
-                        <td class="px-4 py-3">{{ $log->targetLabel() ?? '—' }}</td>
+                        <td class="px-4 py-3">{{ $log->targetLabel() ?? '—' }} @if(isset($log->meta['previous_status'], $log->meta['status'])) <span class="block text-xs text-zinc-500">{{ $log->meta['previous_status'] }} → {{ $log->meta['status'] }}</span> @endif</td>
                     </tr>
                 @empty
                     <tr><td colspan="5" class="px-4 py-6 text-zinc-500">Tidak ada aktivitas yang sesuai dengan filter.</td></tr>

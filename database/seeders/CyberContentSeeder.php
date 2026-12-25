@@ -7,23 +7,27 @@ use App\Models\Challenge;
 use App\Models\Material;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class CyberContentSeeder extends Seeder
 {
     /**
-     * Seed 2 kategori, 2 materi dummy, dan 2 soal CTF dummy untuk pengujian Development 2.
+     * Seed materi dan challenge latihan untuk empat kategori CTF.
      */
     public function run(): void
     {
-        $mentor = User::query()->where('role', 'mentor')->first()
+        $mentor = User::query()->where('role', 'mentor')->whereHas('mentorProfile', fn ($query) => $query->where('status', 'approved'))->first()
             ?? User::query()->firstOrCreate(
                 ['email' => 'mentor.seed@smkn4.id'],
                 [
                     'name' => 'Mentor Alumni Seed',
-                    'password' => 'password123',
+                    'password' => Str::random(48),
                     'role' => 'mentor',
                 ]
             );
+
+        $mentor->mentorProfile()->firstOrCreate([], ['mentor_type' => 'alumni', 'status' => 'approved']);
 
         $webCategory = Category::query()->firstOrCreate(
             ['name' => 'Web Exploitation'],
@@ -35,7 +39,7 @@ class CyberContentSeeder extends Seeder
             ['is_active' => true]
         );
 
-        $materi1 = Material::query()->updateOrCreate(
+        $materi1 = Material::query()->firstOrCreate(
             ['title' => 'Pengenalan Wireshark & Analisis Paket Plaintext'],
             [
                 'category_id' => $forensicCategory->id,
@@ -64,7 +68,7 @@ MD,
             ]
         );
 
-        $materi2 = Material::query()->updateOrCreate(
+        $materi2 = Material::query()->firstOrCreate(
             ['title' => 'Dasar Web Exploitation: Inspect Element & HTTP Header'],
             [
                 'category_id' => $webCategory->id,
@@ -85,7 +89,7 @@ MD,
             ]
         );
 
-        $challenge1 = Challenge::query()->updateOrCreate(
+        $challenge1 = Challenge::query()->firstOrCreate(
             ['title' => 'Analisis Lalu Lintas Telnet Plaintext'],
             [
                 'category_id' => $forensicCategory->id,
@@ -103,7 +107,7 @@ MD,
             ]
         );
 
-        $challenge2 = Challenge::query()->updateOrCreate(
+        $challenge2 = Challenge::query()->firstOrCreate(
             ['title' => 'HTML Source Secret Comment'],
             [
                 'category_id' => $webCategory->id,
@@ -120,6 +124,32 @@ MD,
                 'status' => 'published',
             ]
         );
+
+        if (! Storage::disk('public')->exists('challenges/capture-telnet-traffic.txt')) {
+            Storage::disk('public')->put('challenges/capture-telnet-traffic.txt', "Synthetic Telnet training capture\nClient -> Server: login operator\nServer -> Client: FLAG{t3ln3t_pl41nt3xt_l34k_2026}\n");
+        }
+
+        foreach ([
+            [
+                'Cryptography', 'Dasar Caesar Cipher', 'Caesar cipher menggeser setiap huruf dengan jarak tetap. Untuk mendekripsi, geser huruf kembali sesuai kunci. Tanda kurung dan angka tidak berubah.',
+                'Caesar Shift 3', 'Dekripsi teks `IODJ{fdhvdu_3}` dengan pergeseran 3 ke belakang. Pertahankan kapitalisasi dan tanda baca.', 'FLAG{caesar_3}', 100,
+            ],
+            [
+                'Reverse Engineering', 'Membaca Logika Program', 'Analisis operasi pada program untuk memahami kondisi keluaran. Mulailah dari input, ikuti transformasi seperti pembalikan string, lalu cocokkan hasil dengan kondisi pemeriksaan.',
+                'Reverse String Checker', 'Program latihan membandingkan input yang dibalik dengan `}gnirts_esrever{GALF`. Tentukan input asli yang lolos pemeriksaan.', 'FLAG{reverse_string}', 150,
+            ],
+        ] as [$name, $materialTitle, $content, $challengeTitle, $description, $flag, $points]) {
+            $category = Category::query()->firstOrCreate(['name' => $name], ['is_active' => true]);
+            $material = Material::query()->firstOrCreate(['title' => $materialTitle], [
+                'category_id' => $category->id, 'author_id' => $mentor->id, 'updated_by' => $mentor->id,
+                'content' => $content, 'status' => 'published',
+            ]);
+            $challenge = Challenge::query()->firstOrCreate(['title' => $challengeTitle], [
+                'category_id' => $category->id, 'author_id' => $mentor->id, 'updated_by' => $mentor->id,
+                'description' => $description, 'points' => $points, 'flag_encrypted' => $flag, 'status' => 'published',
+            ]);
+            $challenge->materials()->syncWithoutDetaching([$material->id]);
+        }
 
         $challenge1->materials()->syncWithoutDetaching([$materi1->id]);
         $challenge2->materials()->syncWithoutDetaching([$materi2->id]);

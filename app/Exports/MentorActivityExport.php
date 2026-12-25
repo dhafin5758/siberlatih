@@ -6,9 +6,7 @@ use Illuminate\Support\Collection;
 
 class MentorActivityExport extends BaseReportExport
 {
-    public function __construct(private readonly Collection $mentors)
-    {
-    }
+    public function __construct(private readonly Collection $mentors) {}
 
     protected function sheetTitle(): string
     {
@@ -17,7 +15,7 @@ class MentorActivityExport extends BaseReportExport
 
     protected function headings(): array
     {
-        return ['Nama Mentor', 'Email', 'Jenis Mentor', 'Status', 'Materi Dibuat', 'Challenge Dibuat', 'Total Aktivitas'];
+        return ['Nama Mentor', 'Email', 'Jenis Mentor', 'Status', 'Materi Dibuat', 'Challenge Dibuat', 'Total Aktivitas', 'Write-up Direview'];
     }
 
     protected function rows(): array
@@ -30,6 +28,7 @@ class MentorActivityExport extends BaseReportExport
             $row['materials_count'],
             $row['challenges_count'],
             $row['activities_count'],
+            $row['reviewed_writeups_count'],
         ])->all();
     }
 }

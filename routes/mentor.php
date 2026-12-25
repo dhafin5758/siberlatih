@@ -3,6 +3,9 @@
 use App\Http\Controllers\Mentor\ChallengeController;
 use App\Http\Controllers\Mentor\DashboardController;
 use App\Http\Controllers\Mentor\MateriController;
+use App\Http\Controllers\Mentor\WriteupReviewController;
+use App\Http\Controllers\Siswa\LeaderboardController;
+use App\Http\Controllers\Pembina\ReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('mentor')
@@ -28,11 +31,9 @@ Route::prefix('mentor')
         Route::patch('/challenges/{challenge}/toggle-hide', [ChallengeController::class, 'toggleHide'])->name('challenges.toggle-hide');
         Route::patch('/challenges/{challenge}/close', [ChallengeController::class, 'close'])->name('challenges.close');
 
-        // Stub DEV-07 (Dhafin): Review Write-up
-        Route::get('/writeups', function () {
-            return view('mentor.writeups.index');
-        })->name('writeups.index');
-        Route::get('/writeups/show', function () {
-            return view('mentor.writeups.show');
-        })->name('writeups.show');
+        Route::get('/leaderboard', LeaderboardController::class)->name('leaderboard');
+        Route::get('/writeups', [WriteupReviewController::class, 'index'])->name('writeups.index');
+        Route::get('/writeups/{writeup}', [WriteupReviewController::class, 'show'])->name('writeups.show');
+        Route::patch('/writeups/{writeup}', [WriteupReviewController::class, 'update'])->name('writeups.update');
+        Route::get('/laporan/rekap-challenge', [ReportController::class, 'challengeRecap'])->name('laporan.rekap-challenge');
     });

@@ -6,6 +6,7 @@ use App\Http\Controllers\Pembina\DashboardController;
 use App\Http\Controllers\Pembina\MentorApprovalController;
 use App\Http\Controllers\Pembina\ReportController;
 use App\Http\Controllers\Pembina\StudentController;
+use App\Http\Controllers\Siswa\LeaderboardController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('pembina')
@@ -13,6 +14,7 @@ Route::prefix('pembina')
     ->middleware(['auth', 'role:pembina'])
     ->group(function () {
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
+        Route::get('/leaderboard', LeaderboardController::class)->name('leaderboard');
 
         // DEV-04 (Faiq): CRUD Master Kategori
         Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');

@@ -200,6 +200,9 @@ class SiswaCtfFlowTest extends TestCase
                 'status' => 'wrong_flag',
             ]);
 
+        $this->postJson(route('siswa.challenges.submit-flag', $challenge), ['flag' => ' FLAG{Exact_Case_123} '])
+            ->assertStatus(422)->assertJson(['status' => 'wrong_flag']);
+
         // Benar exact-match -> 200 & tambah skor
         $this->actingAs($siswa)
             ->postJson(route('siswa.challenges.submit-flag', $challenge), [
@@ -232,23 +235,16 @@ class SiswaCtfFlowTest extends TestCase
         $this->assertSame(250, $profile->fresh()->total_points);
         $this->assertSame(1, Solve::query()->where('user_id', $siswa->id)->count());
 
-        // Rate limiting: sudah 3x di atas, kirim 7x lagi (total 10x), ke-11 harus 429
-        for ($i = 0; $i < 7; $i++) {
-            $this->actingAs($siswa)
-                ->postJson(route('siswa.challenges.submit-flag', $challenge), [
-                    'flag' => 'FLAG{Exact_Case_123}',
-                ])
-                ->assertStatus(409);
+        // A solved challenge always returns already_solved; rate limit an unsolved challenge.
+        $unsolved = Challenge::factory()->create();
+        for ($i = 0; $i < 10; $i++) {
+            $this->postJson(route('siswa.challenges.submit-flag', $unsolved), ['flag' => 'wrong'])
+                ->assertStatus(422);
         }
 
-        $this->actingAs($siswa)
-            ->postJson(route('siswa.challenges.submit-flag', $challenge), [
-                'flag' => 'FLAG{Exact_Case_123}',
-            ])
-            ->assertStatus(429)
-            ->assertJson([
-                'success' => false,
-                'status' => 'rate_limited',
-            ]);
+        $this->postJson(route('siswa.challenges.submit-flag', $unsolved), ['flag' => 'wrong'])
+            ->assertStatus(429)->assertJson(['status' => 'rate_limited']);
+        $this->postJson(route('siswa.challenges.submit-flag', $challenge), ['flag' => 'wrong'])
+            ->assertStatus(409)->assertJson(['status' => 'already_solved']);
     }
 }

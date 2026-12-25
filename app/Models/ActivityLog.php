@@ -34,6 +34,7 @@ class ActivityLog extends Model
         'category_activated' => 'mengaktifkan kategori',
         'category_deactivated' => 'menonaktifkan kategori',
         'category_deleted' => 'menghapus kategori',
+        'writeup_submitted' => 'mengirim write-up',
         'writeup_reviewed' => 'menilai write-up',
     ];
 
