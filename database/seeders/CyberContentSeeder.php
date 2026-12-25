@@ -8,6 +8,7 @@ use App\Models\Material;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class CyberContentSeeder extends Seeder
 {
@@ -16,12 +17,12 @@ class CyberContentSeeder extends Seeder
      */
     public function run(): void
     {
-        $mentor = User::query()->where('role', 'mentor')->first()
+        $mentor = User::query()->where('role', 'mentor')->whereHas('mentorProfile', fn ($query) => $query->where('status', 'approved'))->first()
             ?? User::query()->firstOrCreate(
                 ['email' => 'mentor.seed@smkn4.id'],
                 [
                     'name' => 'Mentor Alumni Seed',
-                    'password' => 'password123',
+                    'password' => Str::random(48),
                     'role' => 'mentor',
                 ]
             );

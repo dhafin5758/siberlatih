@@ -127,4 +127,61 @@ class DevelopmentThreeTest extends TestCase
         $this->seed(CyberContentSeeder::class);
         $this->assertDatabaseCount('challenges', 4);
     }
+
+    public function test_database_seeder_creates_demo_roles_and_courses_idempotently(): void
+    {
+        Storage::fake('public');
+        $this->seed();
+        $this->seed();
+        $this->assertDatabaseCount('users', 3);
+        $this->assertDatabaseCount('challenges', 4);
+        $this->assertDatabaseHas('mentor_profiles', ['status' => 'approved']);
+        $this->assertDatabaseHas('student_profiles', ['nisn' => '0000000001']);
+    }
+
+    public function test_hiding_challenge_preserves_solve_points_and_writeup_and_logs_actor(): void
+    {
+        $author = MentorProfile::factory()->create(['status' => 'approved'])->user;
+        $editor = MentorProfile::factory()->create(['status' => 'approved'])->user;
+        $challenge = Challenge::factory()->create(['author_id' => $author->id, 'status' => 'published']);
+        $student = StudentProfile::factory()->create(['total_points' => 100]);
+        $solve = Solve::factory()->create(['user_id' => $student->user_id, 'challenge_id' => $challenge->id, 'points_awarded' => 100]);
+        $writeup = Writeup::factory()->create(['solve_id' => $solve->id]);
+        $this->actingAs($student->user)->patch(route('mentor.challenges.toggle-hide', $challenge))->assertForbidden();
+        $pembina = User::factory()->pembina()->create();
+        $this->actingAs($pembina)->patch(route('mentor.challenges.toggle-hide', $challenge))->assertForbidden();
+        $this->actingAs($editor)->patch(route('mentor.challenges.toggle-hide', $challenge))->assertRedirect();
+        $this->assertSame('hidden', $challenge->fresh()->status);
+        $this->assertSame($author->id, $challenge->fresh()->author_id);
+        $this->assertSame(100, $student->fresh()->total_points);
+        $this->assertDatabaseHas('solves', ['id' => $solve->id]);
+        $this->assertDatabaseHas('writeups', ['solve_id' => $solve->id]);
+        $this->actingAs($student->user)->get(route('siswa.challenges.show', $challenge))->assertNotFound();
+        $this->get(route('siswa.writeups.show', $writeup))->assertOk();
+        $this->actingAs($pembina)->get(route('pembina.activity-logs.index', ['action' => 'challenge_hidden']))->assertOk()->assertSee($editor->name)->assertSee('published')->assertSee('hidden');
+    }
+
+    public function test_report_counts_accepted_writeups_and_reviewed_writeups_with_period_filters(): void
+    {
+        $pembina = User::factory()->pembina()->create();
+        $mentor = MentorProfile::factory()->create(['status' => 'approved'])->user;
+        $student = StudentProfile::factory()->create(['jurusan' => 'TKJ']);
+        $solve = Solve::factory()->create(['user_id' => $student->user_id, 'solved_at' => '2026-12-15 11:00:00']);
+        Writeup::factory()->create(['solve_id' => $solve->id, 'status' => 'accepted', 'reviewed_by' => $mentor->id, 'reviewed_at' => '2026-12-16 15:00:00']);
+        $filters = ['date_from' => '2026-12-01', 'date_to' => '2026-12-31'];
+        $this->actingAs($pembina)->get(route('pembina.laporan.progres-siswa', [...$filters, 'jurusan' => 'TKJ']))->assertOk()
+            ->assertViewHas('students', fn ($rows) => $rows->first()['accepted_writeups_count'] === 1);
+        $this->get(route('pembina.laporan.aktivitas-mentor', $filters))->assertOk()
+            ->assertViewHas('mentors', fn ($rows) => $rows->firstWhere('name', $mentor->name)['reviewed_writeups_count'] === 1);
+        $this->get(route('pembina.laporan.aktivitas-mentor', ['date_from' => '2026-12-17']))->assertOk()
+            ->assertViewHas('mentors', fn ($rows) => $rows->firstWhere('name', $mentor->name)['reviewed_writeups_count'] === 0);
+        foreach (['progres-siswa', 'aktivitas-mentor'] as $report) {
+            $pdf = $this->get(route('pembina.laporan.'.$report, ['export' => 'pdf']));
+            $pdf->assertOk();
+            $this->assertStringStartsWith('%PDF-', $pdf->getContent());
+            $xlsx = $this->get(route('pembina.laporan.'.$report, ['export' => 'xlsx']));
+            $xlsx->assertOk();
+            $this->assertStringStartsWith('PK', $xlsx->streamedContent());
+        }
+    }
 }

@@ -156,7 +156,7 @@ class ReportController extends Controller
                     $q->where('kelas', $filters['kelas']);
                 }
                 if ($filters['angkatan'] !== '') {
-                    $q->where('angkatan', (int) $filters['angkatan']);
+                    $q->where('angkatan', $filters['angkatan']);
                 }
             })
             ->orderBy('name');
