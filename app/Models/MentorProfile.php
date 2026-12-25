@@ -12,6 +12,13 @@ class MentorProfile extends Model
 {
     use HasFactory;
 
+    public const STATUS_LABELS = [
+        'pending' => 'Menunggu verifikasi',
+        'approved' => 'Aktif',
+        'rejected' => 'Ditolak',
+        'inactive' => 'Nonaktif',
+    ];
+
     protected $primaryKey = 'user_id';
 
     public $incrementing = false;
@@ -21,6 +28,11 @@ class MentorProfile extends Model
         return [
             'reviewed_at' => 'datetime',
         ];
+    }
+
+    public function reviewVersion(): string
+    {
+        return hash('sha256', (string) $this->cv_path);
     }
 
     public function user(): BelongsTo

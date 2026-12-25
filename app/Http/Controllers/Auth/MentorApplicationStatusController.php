@@ -8,7 +8,9 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use RuntimeException;
 use Throwable;
 
 class MentorApplicationStatusController extends Controller
@@ -42,17 +44,27 @@ class MentorApplicationStatusController extends Controller
             ]);
         }
 
-        $oldCvPath = $mentorProfile->cv_path;
-
         try {
-            DB::transaction(function () use ($mentorProfile, $newCvPath): void {
-                $mentorProfile->update([
+            $oldCvPath = DB::transaction(function () use ($request, $newCvPath): ?string {
+                $profile = $request->user()->mentorProfile()->lockForUpdate()->firstOrFail();
+                if ($profile->status !== 'rejected') {
+                    throw ValidationException::withMessages([
+                        'revisi_cv' => 'Status pengajuan sudah berubah. Muat ulang halaman sebelum mencoba lagi.',
+                    ]);
+                }
+
+                $oldCvPath = $profile->cv_path;
+                if (! $profile->update([
                     'cv_path' => $newCvPath,
                     'status' => 'pending',
                     'rejection_reason' => null,
                     'reviewed_by' => null,
                     'reviewed_at' => null,
-                ]);
+                ])) {
+                    throw new RuntimeException('Profil mentor gagal diperbarui.');
+                }
+
+                return $oldCvPath;
             });
         } catch (Throwable $exception) {
             Storage::disk('local')->delete($newCvPath);
@@ -60,7 +72,7 @@ class MentorApplicationStatusController extends Controller
             throw $exception;
         }
 
-        if ($oldCvPath !== null) {
+        if ($oldCvPath !== null && $oldCvPath !== $newCvPath) {
             Storage::disk('local')->delete($oldCvPath);
         }
 
