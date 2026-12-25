@@ -14,6 +14,7 @@
             <nav class="hidden md:flex items-center gap-1 text-sm font-medium text-zinc-600 dark:text-zinc-400">
                 @if(request()->is('pembina*'))
                     <a href="/pembina/dashboard" class="px-3 py-1.5 rounded-md hover:text-zinc-900 hover:bg-zinc-100 dark:hover:text-zinc-50 dark:hover:bg-zinc-900 {{ request()->is('pembina/dashboard') ? 'bg-zinc-100 text-zinc-950 font-semibold dark:bg-zinc-900 dark:text-zinc-50' : '' }}">Dashboard</a>
+                    <a href="{{ route('pembina.categories.index') }}" class="px-3 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-900">Kategori</a>
                     <a href="/pembina/mentor" class="px-3 py-1.5 rounded-md hover:text-zinc-900 hover:bg-zinc-100 dark:hover:text-zinc-50 dark:hover:bg-zinc-900 {{ request()->is('pembina/mentor*') ? 'bg-zinc-100 text-zinc-950 font-semibold dark:bg-zinc-900 dark:text-zinc-50' : '' }}">Seleksi Mentor</a>
                     <a href="/pembina/siswa" class="px-3 py-1.5 rounded-md hover:text-zinc-900 hover:bg-zinc-100 dark:hover:text-zinc-50 dark:hover:bg-zinc-900 {{ request()->is('pembina/siswa*') ? 'bg-zinc-100 text-zinc-950 font-semibold dark:bg-zinc-900 dark:text-zinc-50' : '' }}">Data Siswa</a>
                     <a href="/pembina/activity-logs" class="px-3 py-1.5 rounded-md hover:text-zinc-900 hover:bg-zinc-100 dark:hover:text-zinc-50 dark:hover:bg-zinc-900 {{ request()->is('pembina/activity-logs*') ? 'bg-zinc-100 text-zinc-950 font-semibold dark:bg-zinc-900 dark:text-zinc-50' : '' }}">Activity Log</a>
@@ -24,6 +25,7 @@
                     <a href="/mentor/challenges" class="px-3 py-1.5 rounded-md hover:text-zinc-900 hover:bg-zinc-100 dark:hover:text-zinc-50 dark:hover:bg-zinc-900 {{ request()->is('mentor/challenges*') ? 'bg-zinc-100 text-zinc-950 font-semibold dark:bg-zinc-900 dark:text-zinc-50' : '' }}">Kelola Challenge</a>
                     <a href="/mentor/materi" class="px-3 py-1.5 rounded-md hover:text-zinc-900 hover:bg-zinc-100 dark:hover:text-zinc-50 dark:hover:bg-zinc-900 {{ request()->is('mentor/materi*') ? 'bg-zinc-100 text-zinc-950 font-semibold dark:bg-zinc-900 dark:text-zinc-50' : '' }}">Modul Materi</a>
                     <a href="{{ route('mentor.leaderboard') }}" class="px-3 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-900">Leaderboard</a>
+                    <a href="{{ route('mentor.laporan.rekap-challenge') }}" class="px-3 py-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-900">Rekap Challenge</a>
                     <a href="/mentor/writeups" class="px-3 py-1.5 rounded-md hover:text-zinc-900 hover:bg-zinc-100 dark:hover:text-zinc-50 dark:hover:bg-zinc-900 {{ request()->is('mentor/writeups*') ? 'bg-zinc-100 text-zinc-950 font-semibold dark:bg-zinc-900 dark:text-zinc-50' : '' }}">Review Write-up</a>
                 @else
                     <a href="/siswa/dashboard" class="px-3 py-1.5 rounded-md hover:text-zinc-900 hover:bg-zinc-100 dark:hover:text-zinc-50 dark:hover:bg-zinc-900 {{ request()->is('siswa/dashboard') ? 'bg-zinc-100 text-zinc-950 font-semibold dark:bg-zinc-900 dark:text-zinc-50' : '' }}">Dashboard</a>

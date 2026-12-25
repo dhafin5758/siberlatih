@@ -12,6 +12,7 @@ use App\Models\Challenge;
 use App\Models\Material;
 use App\Models\StudentProfile;
 use App\Models\User;
+use App\Models\Writeup;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -23,6 +24,11 @@ class ReportController extends Controller
 {
     public function studentProgress(Request $request): View|Response|StreamedResponse
     {
+        $request->validate([
+            'date_from' => ['nullable', 'date_format:Y-m-d'],
+            'date_to' => ['nullable', 'date_format:Y-m-d', ...($request->filled('date_from') ? ['after_or_equal:date_from'] : [])],
+            'export' => ['nullable', 'in:pdf,xlsx'],
+        ]);
         $filters = [
             'jurusan' => $request->string('jurusan')->toString(),
             'kelas' => $request->string('kelas')->toString(),
@@ -56,6 +62,11 @@ class ReportController extends Controller
 
     public function challengeRecap(Request $request): View|Response|StreamedResponse
     {
+        $request->validate([
+            'date_from' => ['nullable', 'date_format:Y-m-d'],
+            'date_to' => ['nullable', 'date_format:Y-m-d', ...($request->filled('date_from') ? ['after_or_equal:date_from'] : [])],
+            'export' => ['nullable', 'in:pdf,xlsx'],
+        ]);
         $filters = [
             'category_id' => $request->string('category_id')->toString(),
             'difficulty' => $request->string('difficulty')->toString(),
@@ -80,6 +91,7 @@ class ReportController extends Controller
         return view('pembina.laporan.rekap-challenge', [
             'challenges' => $challenges,
             'filters' => $filters,
+            'reportRoute' => $request->route()->getName(),
             'categories' => Category::query()->orderBy('name')->get(),
             'mentors' => User::query()->where('role', 'mentor')->orderBy('name')->get(),
         ]);
@@ -87,6 +99,11 @@ class ReportController extends Controller
 
     public function mentorActivity(Request $request): View|Response|StreamedResponse
     {
+        $request->validate([
+            'date_from' => ['nullable', 'date_format:Y-m-d'],
+            'date_to' => ['nullable', 'date_format:Y-m-d', ...($request->filled('date_from') ? ['after_or_equal:date_from'] : [])],
+            'export' => ['nullable', 'in:pdf,xlsx'],
+        ]);
         $filters = [
             'mentor_type' => $request->string('mentor_type')->toString(),
             'date_from' => $request->string('date_from')->toString(),
@@ -120,7 +137,7 @@ class ReportController extends Controller
     {
         $query = User::query()
             ->where('role', 'siswa')
-            ->with(['studentProfile', 'solves' => function ($q) use ($filters): void {
+            ->with(['studentProfile', 'solves.writeup', 'solves' => function ($q) use ($filters): void {
                 if ($filters['category_id'] !== '') {
                     $q->whereHas('challenge', fn ($cq) => $cq->where('category_id', (int) $filters['category_id']));
                 }
@@ -156,6 +173,7 @@ class ReportController extends Controller
                 'kelas' => $profile?->kelas ?? '-',
                 'angkatan' => $profile?->angkatan ?? '-',
                 'solves_count' => $solves->count(),
+                'accepted_writeups_count' => $solves->filter(fn ($solve) => $solve->writeup?->status === 'accepted')->count(),
                 'points_total' => (int) $solves->sum('points_awarded'),
                 'last_solve_at' => $lastSolve ? (string) $lastSolve : null,
             ];
@@ -188,12 +206,18 @@ class ReportController extends Controller
             $query->where('author_id', (int) $filters['mentor_id']);
         }
 
-        if ($filters['difficulty'] === 'easy') {
-            $query->where('points', '<=', 150);
-        } elseif ($filters['difficulty'] === 'medium') {
-            $query->whereBetween('points', [151, 300]);
-        } elseif ($filters['difficulty'] === 'hard') {
-            $query->where('points', '>', 300);
+        if (in_array($filters['difficulty'], ['easy', 'medium', 'hard'], true)) {
+            $query->where(function ($difficultyQuery) use ($filters): void {
+                $difficultyQuery->where('difficulty', $filters['difficulty'])
+                    ->orWhere(function ($legacyQuery) use ($filters): void {
+                        $legacyQuery->whereNull('difficulty');
+                        match ($filters['difficulty']) {
+                            'easy' => $legacyQuery->where('points', '<=', 150),
+                            'medium' => $legacyQuery->whereBetween('points', [151, 300]),
+                            'hard' => $legacyQuery->where('points', '>', 300),
+                        };
+                    });
+            });
         }
 
         if ($filters['date_from'] !== '') {
@@ -204,12 +228,10 @@ class ReportController extends Controller
             $query->whereDate('created_at', '<=', $filters['date_to']);
         }
 
-        return $query->get()->map(function (Challenge $challenge): array {
-            $difficulty = match (true) {
-                $challenge->points <= 150 => 'Easy',
-                $challenge->points <= 300 => 'Medium',
-                default => 'Hard',
-            };
+        $studentCount = User::query()->where('role', 'siswa')->count();
+
+        return $query->get()->map(function (Challenge $challenge) use ($studentCount): array {
+            $difficulty = $challenge->difficultyLabel();
 
             return [
                 'title' => $challenge->title,
@@ -219,6 +241,7 @@ class ReportController extends Controller
                 'status' => $challenge->status,
                 'author' => $challenge->author?->name ?? '-',
                 'solves_count' => $challenge->solves_count,
+                'success_rate' => $studentCount > 0 ? round(100 * $challenge->solves_count / $studentCount, 2) : 0,
                 'created_at' => $challenge->created_at?->format('Y-m-d') ?? '-',
             ];
         });
@@ -243,16 +266,19 @@ class ReportController extends Controller
             $materialsQuery = Material::query()->where('author_id', $mentor->id);
             $challengesQuery = Challenge::query()->where('author_id', $mentor->id);
             $activitiesQuery = ActivityLog::query()->where('user_id', $mentor->id);
+            $reviewsQuery = Writeup::query()->where('reviewed_by', $mentor->id);
 
             if ($filters['date_from'] !== '') {
                 $materialsQuery->whereDate('created_at', '>=', $filters['date_from']);
                 $challengesQuery->whereDate('created_at', '>=', $filters['date_from']);
                 $activitiesQuery->whereDate('created_at', '>=', $filters['date_from']);
+                $reviewsQuery->whereDate('reviewed_at', '>=', $filters['date_from']);
             }
             if ($filters['date_to'] !== '') {
                 $materialsQuery->whereDate('created_at', '<=', $filters['date_to']);
                 $challengesQuery->whereDate('created_at', '<=', $filters['date_to']);
                 $activitiesQuery->whereDate('created_at', '<=', $filters['date_to']);
+                $reviewsQuery->whereDate('reviewed_at', '<=', $filters['date_to']);
             }
 
             return [
@@ -263,6 +289,7 @@ class ReportController extends Controller
                 'materials_count' => $materialsQuery->count(),
                 'challenges_count' => $challengesQuery->count(),
                 'activities_count' => $activitiesQuery->count(),
+                'reviewed_writeups_count' => $reviewsQuery->count(),
             ];
         });
     }

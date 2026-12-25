@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\Challenge;
 use App\Models\MentorProfile;
 use App\Models\Solve;
 use App\Models\StudentProfile;
 use App\Models\User;
 use App\Models\Writeup;
+use Database\Seeders\CyberContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -82,7 +84,7 @@ class DevelopmentThreeTest extends TestCase
         $this->assertNull($profile->rejection_reason);
         Storage::disk('local')->assertExists($profile->cv_path);
         Storage::disk('local')->assertMissing('mentor-cvs/old.pdf');
-        $this->post(route('mentor.status.resubmit'), ['revisi_cv' => UploadedFile::fake()->create('again.pdf', 10, 'application/pdf')])->assertForbidden();
+        $this->actingAs($profile->user->fresh())->post(route('mentor.status.resubmit'), ['revisi_cv' => UploadedFile::fake()->create('again.pdf', 10, 'application/pdf')])->assertForbidden();
     }
 
     public function test_mentor_can_mark_writeup_needs_revision_and_student_cannot_resubmit(): void
@@ -94,5 +96,35 @@ class DevelopmentThreeTest extends TestCase
         $this->assertDatabaseHas('writeups', ['solve_id' => $writeup->solve_id, 'status' => 'needs_revision']);
         $this->actingAs($writeup->solve->user)->get(route('siswa.writeups.show', $writeup))->assertOk()->assertSee('Jelaskan langkah kedua');
         $this->post(route('siswa.writeups.store', $writeup->solve->challenge), ['content' => 'Revisi'])->assertForbidden();
+    }
+
+    public function test_approved_mentor_can_access_challenge_recap_and_its_exports(): void
+    {
+        $mentor = MentorProfile::factory()->create(['status' => 'approved'])->user;
+        $challenge = Challenge::factory()->create(['difficulty' => 'hard', 'points' => 100]);
+        $solve = Solve::factory()->create(['challenge_id' => $challenge->id]);
+        User::factory()->create();
+        $this->actingAs($mentor)->get(route('mentor.laporan.rekap-challenge', ['difficulty' => 'hard']))->assertOk()
+            ->assertViewHas('challenges', fn ($rows) => $rows->first()['title'] === $challenge->title && $rows->first()['success_rate'] == 50);
+        $pdf = $this->get(route('mentor.laporan.rekap-challenge', ['export' => 'pdf']));
+        $pdf->assertOk();
+        $this->assertStringStartsWith('%PDF-', $pdf->getContent());
+        $xlsx = $this->get(route('mentor.laporan.rekap-challenge', ['export' => 'xlsx']));
+        $xlsx->assertOk();
+        $this->assertStringStartsWith('PK', $xlsx->streamedContent());
+        $this->get(route('pembina.laporan.progres-siswa'))->assertForbidden();
+        $this->get(route('pembina.laporan.aktivitas-mentor'))->assertForbidden();
+    }
+
+    public function test_seeded_training_covers_all_four_categories_and_attachments(): void
+    {
+        Storage::fake('public');
+        $this->seed(CyberContentSeeder::class);
+        $this->assertDatabaseCount('categories', 4);
+        $this->assertDatabaseCount('materials', 4);
+        $this->assertDatabaseCount('challenges', 4);
+        Storage::disk('public')->assertExists('challenges/capture-telnet-traffic.txt');
+        $this->seed(CyberContentSeeder::class);
+        $this->assertDatabaseCount('challenges', 4);
     }
 }

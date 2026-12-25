@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Siswa;
 use App\Http\Controllers\Controller;
 use App\Models\Challenge;
 use App\Models\Writeup;
+use App\Services\ActivityLogService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -13,6 +14,8 @@ use Illuminate\View\View;
 
 class WriteupController extends Controller
 {
+    public function __construct(private readonly ActivityLogService $activityLogs) {}
+
     public function show(Writeup $writeup): View
     {
         Gate::authorize('view', $writeup);
@@ -30,7 +33,8 @@ class WriteupController extends Controller
             Gate::authorize('submit', [Writeup::class, $solve]);
 
             $validated = $request->validate(['content' => ['required', 'string', 'max:50000']]);
-            $solve->writeup()->create(['content' => $validated['content'], 'status' => 'submitted']);
+            $writeup = $solve->writeup()->create(['content' => $validated['content'], 'status' => 'submitted']);
+            $this->activityLogs->log($request->user(), 'writeup_submitted', $writeup, ['title' => $challenge->title]);
         });
 
         return redirect()->route('siswa.challenges.show', $challenge)->with('success', 'Write-up berhasil dikirim.');

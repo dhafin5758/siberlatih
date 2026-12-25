@@ -146,6 +146,7 @@ class ContentManagementFlowTest extends TestCase
     public function test_mentor_can_crud_challenge_with_attachment_pivot_collaboration_close_and_hide(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
 
         $mentor1 = $this->createApprovedMentor('mentor1@smkn4.id');
         $mentor2 = $this->createApprovedMentor('mentor2@smkn4.id');
@@ -175,7 +176,8 @@ class ContentManagementFlowTest extends TestCase
         $this->assertSame($mentor1->id, $challenge->author_id);
         $this->assertSame('FLAG{pcap_secret_2026}', $challenge->flag_encrypted);
         $this->assertNotNull($challenge->attachment_path);
-        Storage::disk('public')->assertExists($challenge->attachment_path);
+        Storage::disk('local')->assertExists($challenge->attachment_path);
+        Storage::disk('public')->assertMissing($challenge->attachment_path);
         $this->assertTrue($challenge->materials()->whereKey($material->id)->exists());
 
         // Mentor 2 collaborative edit without changing flag or author_id

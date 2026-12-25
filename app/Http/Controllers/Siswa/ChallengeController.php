@@ -23,6 +23,8 @@ class ChallengeController extends Controller
         'description',
         'points',
         'attachment_path',
+        'difficulty',
+        'external_url',
         'status',
         'created_at',
         'updated_at',
@@ -107,8 +109,9 @@ class ChallengeController extends Controller
     {
         abort_if($challenge->status !== 'published', 404);
         abort_if(empty($challenge->attachment_path), 404);
-        abort_unless(Storage::disk('public')->exists($challenge->attachment_path), 404);
+        $disk = Storage::disk(str_starts_with($challenge->attachment_path, 'challenge-attachments/') ? 'local' : 'public');
+        abort_unless($disk->exists($challenge->attachment_path), 404);
 
-        return Storage::disk('public')->download($challenge->attachment_path);
+        return $disk->download($challenge->attachment_path);
     }
 }

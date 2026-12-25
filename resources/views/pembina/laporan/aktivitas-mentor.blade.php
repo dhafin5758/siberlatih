@@ -43,7 +43,7 @@
                         <th class="py-3 px-4">Status</th>
                         <th class="py-3 px-4">Materi</th>
                         <th class="py-3 px-4">Challenge</th>
-                        <th class="py-3 px-4">Total Aktivitas</th>
+                        <th class="py-3 px-4">Total Aktivitas</th><th class="py-3 px-4">Write-up Direview</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800">
@@ -55,11 +55,11 @@
                             <td class="py-3 px-4">{{ $row['status'] }}</td>
                             <td class="py-3 px-4">{{ $row['materials_count'] }}</td>
                             <td class="py-3 px-4">{{ $row['challenges_count'] }}</td>
-                            <td class="py-3 px-4 font-semibold">{{ $row['activities_count'] }}</td>
+                            <td class="py-3 px-4 font-semibold">{{ $row['activities_count'] }}</td><td class="py-3 px-4 font-semibold">{{ $row['reviewed_writeups_count'] }}</td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-6 px-4 text-center text-zinc-500">Tidak ada data mentor sesuai filter.</td>
+                            <td colspan="8" class="py-6 px-4 text-center text-zinc-500">Tidak ada data mentor sesuai filter.</td>
                         </tr>
                     @endforelse
                 </tbody>

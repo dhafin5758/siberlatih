@@ -59,7 +59,7 @@
                         <th class="py-3 px-4">Jurusan</th>
                         <th class="py-3 px-4">Kelas</th>
                         <th class="py-3 px-4">Angkatan</th>
-                        <th class="py-3 px-4">Solves</th>
+                        <th class="py-3 px-4">Solves</th><th class="py-3 px-4">Write-up Diterima</th>
                         <th class="py-3 px-4">Total Poin</th>
                         <th class="py-3 px-4">Solve Terakhir</th>
                     </tr>
@@ -72,13 +72,13 @@
                             <td class="py-3 px-4">{{ $row['jurusan'] }}</td>
                             <td class="py-3 px-4">{{ $row['kelas'] }}</td>
                             <td class="py-3 px-4">{{ $row['angkatan'] }}</td>
-                            <td class="py-3 px-4">{{ $row['solves_count'] }}</td>
+                            <td class="py-3 px-4">{{ $row['solves_count'] }}</td><td class="py-3 px-4">{{ $row['accepted_writeups_count'] }}</td>
                             <td class="py-3 px-4 font-mono font-semibold">{{ $row['points_total'] }} pts</td>
                             <td class="py-3 px-4 text-zinc-500">{{ $row['last_solve_at'] ?? '-' }}</td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="py-6 px-4 text-center text-zinc-500">Tidak ada data siswa sesuai filter.</td>
+                            <td colspan="9" class="py-6 px-4 text-center text-zinc-500">Tidak ada data siswa sesuai filter.</td>
                         </tr>
                     @endforelse
                 </tbody>

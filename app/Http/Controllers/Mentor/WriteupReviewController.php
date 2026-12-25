@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Mentor;
 
 use App\Http\Controllers\Controller;
-use App\Services\ActivityLogService;
 use App\Models\Writeup;
+use App\Services\ActivityLogService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -46,7 +46,7 @@ class WriteupReviewController extends Controller
             $lockedWriteup = Writeup::query()->lockForUpdate()->findOrFail($writeup->getKey());
             Gate::authorize('review', $lockedWriteup);
             $lockedWriteup->update([...$validated, 'reviewed_by' => $request->user()->id, 'reviewed_at' => now()]);
-            $this->activityLogs->log($request->user(), 'writeup_reviewed', $lockedWriteup, ['status' => $validated['status']]);
+            $this->activityLogs->log($request->user(), 'writeup_reviewed', $lockedWriteup, ['status' => $validated['status'], 'title' => $lockedWriteup->solve->challenge->title]);
         });
 
         return redirect()->route('mentor.writeups.show', $writeup)->with('success', 'Evaluasi berhasil disimpan.');

@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['category_id', 'author_id', 'updated_by', 'title', 'description', 'points', 'flag_encrypted', 'attachment_path', 'status'])]
+#[Fillable(['category_id', 'author_id', 'updated_by', 'title', 'description', 'points', 'flag_encrypted', 'attachment_path', 'difficulty', 'external_url', 'status'])]
 #[Hidden(['flag_encrypted'])]
 class Challenge extends Model
 {
@@ -22,6 +22,15 @@ class Challenge extends Model
             'points' => 'integer',
             'flag_encrypted' => 'encrypted',
         ];
+    }
+
+    public function difficultyLabel(): string
+    {
+        return ucfirst($this->difficulty ?? match (true) {
+            $this->points <= 150 => 'easy',
+            $this->points <= 300 => 'medium',
+            default => 'hard',
+        });
     }
 
     public function category(): BelongsTo

@@ -65,6 +65,18 @@
                 <p class="text-xs text-zinc-500 mb-1">Lampiran saat ini: <code>{{ $challenge->attachment_path }}</code></p>
             @endif
             <input type="file" name="attachment" class="w-full text-sm text-zinc-600" />
+            <label class="block mt-3 text-sm">Tingkat kesulitan</label>
+            <select name="difficulty" class="w-full rounded-md border border-zinc-300 bg-transparent px-3 py-2">
+                <option value="">Otomatis berdasarkan poin</option>
+                @foreach(['easy', 'medium', 'hard'] as $difficulty)
+                    <option value="{{ $difficulty }}" @selected(old('difficulty', $challenge->difficulty) === $difficulty)>{{ ucfirst($difficulty) }}</option>
+                @endforeach
+            </select>
+            <label class="block mt-3 text-sm">Tautan eksternal (opsional)</label>
+            <input type="url" name="external_url" value="{{ old('external_url', $challenge->external_url) }}" class="w-full rounded-md border border-zinc-300 bg-transparent px-3 py-2" />
+            @error('external_url') <p class="text-red-600">{{ $message }}</p> @enderror
+            @error('difficulty') <p class="text-red-600">{{ $message }}</p> @enderror
+
         </div>
 
         @php($selectedMaterials = old('material_ids', $challenge->materials->pluck('id')->all()))

@@ -6,9 +6,7 @@ use Illuminate\Support\Collection;
 
 class StudentProgressExport extends BaseReportExport
 {
-    public function __construct(private readonly Collection $students)
-    {
-    }
+    public function __construct(private readonly Collection $students) {}
 
     protected function sheetTitle(): string
     {
@@ -17,7 +15,7 @@ class StudentProgressExport extends BaseReportExport
 
     protected function headings(): array
     {
-        return ['Nama Siswa', 'NISN', 'Jurusan', 'Kelas', 'Angkatan', 'Jumlah Solve', 'Total Poin', 'Solve Terakhir'];
+        return ['Nama Siswa', 'NISN', 'Jurusan', 'Kelas', 'Angkatan', 'Jumlah Solve', 'Write-up Diterima', 'Total Poin', 'Solve Terakhir'];
     }
 
     protected function rows(): array
@@ -29,6 +27,7 @@ class StudentProgressExport extends BaseReportExport
             $row['kelas'],
             $row['angkatan'],
             $row['solves_count'],
+            $row['accepted_writeups_count'],
             $row['points_total'],
             $row['last_solve_at'] ?? '-',
         ])->all();

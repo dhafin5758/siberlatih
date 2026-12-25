@@ -37,6 +37,10 @@
             {!! $renderedDescription !!}
         </div>
 
+        <p class="text-sm text-zinc-500">Kesulitan: {{ $challenge->difficultyLabel() }}</p>
+        @if($challenge->external_url)
+            <a href="{{ $challenge->external_url }}" target="_blank" rel="noopener noreferrer" class="underline text-sm">Buka tautan challenge</a>
+        @endif
         @if($challenge->attachment_path || $challenge->materials->isNotEmpty())
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                 @if($challenge->attachment_path)
