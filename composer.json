@@ -7,11 +7,14 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
+        "barryvdh/laravel-dompdf": "^3.1",
         "laravel/framework": "^13.17",
-        "laravel/tinker": "^3.0"
+        "laravel/tinker": "^3.0",
+        "phpoffice/phpspreadsheet": "^5.13"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
+        "laravel/boost": "^2.11",
         "laravel/pail": "^1.2.5",
         "laravel/pao": "^1.0.6",
         "laravel/pint": "^1.27",
@@ -46,7 +49,19 @@
         ],
         "test": [
             "@php artisan config:clear --ansi @no_additional_args",
-            "@php artisan test"
+            "@php -d extension=pdo_sqlite -d extension=fileinfo vendor/bin/phpunit"
+        ],
+        "test:unit": [
+            "@php -d extension=pdo_sqlite -d extension=fileinfo vendor/bin/phpunit --testsuite=Unit"
+        ],
+        "test:integration": [
+            "@php -d extension=pdo_sqlite -d extension=fileinfo vendor/bin/phpunit --testsuite=Integration"
+        ],
+        "test:feature": [
+            "@php -d extension=pdo_sqlite -d extension=fileinfo vendor/bin/phpunit --testsuite=Feature"
+        ],
+        "test:system": [
+            "@php -d extension=pdo_sqlite -d extension=fileinfo vendor/bin/phpunit --testsuite=System"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",

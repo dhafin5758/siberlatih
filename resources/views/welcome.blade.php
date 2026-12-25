@@ -23,12 +23,6 @@
             <a href="/auth/register-mentor" class="inline-flex items-center justify-center rounded-md border border-zinc-200 bg-white px-5 py-2.5 text-sm font-medium text-zinc-900 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-50 dark:hover:bg-zinc-900 transition-colors">
                 Gabung Jadi Mentor
             </a>
-            <a href="/siswa/dashboard" class="inline-flex items-center justify-center rounded-md border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 transition-colors">
-                Pratinjau Dashboard Siswa
-            </a>
-            <a href="/mentor/dashboard" class="inline-flex items-center justify-center rounded-md border border-purple-300 bg-purple-50 px-4 py-2.5 text-xs font-semibold text-purple-800 hover:bg-purple-100 dark:border-purple-800 dark:bg-purple-950/60 dark:text-purple-300 transition-colors">
-                Pratinjau Portal Mentor
-            </a>
         </div>
     </div>
 
