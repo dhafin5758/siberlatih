@@ -1,15 +1,7 @@
 <header class="sticky top-0 z-40 w-full border-b border-zinc-200/80 bg-white/80 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-950/80">
     <div class="max-w-7xl mx-auto flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
         <div class="flex items-center gap-8">
-            <a href="/" class="flex items-center gap-2.5 font-bold text-lg tracking-tight text-zinc-900 dark:text-zinc-50">
-                <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-zinc-900 text-white font-mono text-xs dark:bg-white dark:text-zinc-900 shadow-sm">
-                    SL#
-                </span>
-                <span class="flex items-center gap-1.5 font-semibold">
-                    SiberLatih
-                    <span class="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700">SMK 4</span>
-                </span>
-            </a>
+            <a href="/" class="shrink-0 font-bold text-xl tracking-tight text-zinc-900 dark:text-zinc-50">SiberLatih</a>
 
             <nav class="hidden md:flex items-center gap-1 text-sm font-medium text-zinc-600 dark:text-zinc-400">
                 @if(request()->is('pembina*'))

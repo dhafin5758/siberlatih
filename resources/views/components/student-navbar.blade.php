@@ -10,10 +10,7 @@
 <header class="sticky top-0 z-40 border-b border-zinc-200 bg-white/95 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="flex h-16 items-center justify-between gap-3">
-            <a href="{{ route('siswa.dashboard') }}" class="flex shrink-0 items-center gap-2.5 font-bold tracking-tight" aria-label="SiberLatih, beranda siswa">
-                <span class="flex size-9 items-center justify-center rounded-lg bg-emerald-700 font-mono text-xs text-white dark:bg-emerald-400 dark:text-emerald-950">SL#</span>
-                <span class="text-lg">SiberLatih<span class="hidden sm:inline pl-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">SMK 4</span></span>
-            </a>
+            <a href="{{ route('siswa.dashboard') }}" class="shrink-0 text-xl font-bold tracking-tight" aria-label="SiberLatih, beranda siswa">SiberLatih</a>
             <nav aria-label="Navigasi siswa" class="hidden lg:flex items-center gap-1">
                 @foreach($links as $link)
                     <a href="{{ route($link['route']) }}" @if(request()->routeIs($link['pattern'])) aria-current="page" @endif

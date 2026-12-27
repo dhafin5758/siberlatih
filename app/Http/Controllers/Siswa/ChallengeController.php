@@ -35,7 +35,6 @@ class ChallengeController extends Controller
         $categoryId = $request->integer('category');
         $statusFilter = $request->string('status', 'all')->toString();
         $difficultyFilter = $request->string('difficulty', 'all')->toString();
-        $search = $request->string('search')->trim()->toString();
         $statusFilter = in_array($statusFilter, ['all', 'solved', 'unsolved'], true) ? $statusFilter : 'all';
         $difficultyFilter = in_array($difficultyFilter, ['all', 'easy', 'medium', 'hard'], true) ? $difficultyFilter : 'all';
         $userId = $request->user()->id;
@@ -57,7 +56,6 @@ class ChallengeController extends Controller
             ->withCount(['materials' => fn ($query) => $query->where('materials.status', 'published')])
             ->where('status', 'published')
             ->when($categoryId > 0, fn ($q) => $q->where('category_id', $categoryId))
-            ->when($search !== '', fn ($q) => $q->whereRaw('LOWER(title) LIKE ?', ['%'.mb_strtolower($search).'%']))
             ->when($statusFilter === 'solved', fn ($q) => $q->whereIn('id', $solvedChallengeIds))
             ->when($statusFilter === 'unsolved', fn ($q) => $q->whereNotIn('id', $solvedChallengeIds))
             ->when($difficultyFilter !== 'all', fn ($query) => $query->atDifficulty($difficultyFilter))
@@ -74,7 +72,6 @@ class ChallengeController extends Controller
             'selectedCategory' => $categoryId,
             'statusFilter' => $statusFilter,
             'difficultyFilter' => $difficultyFilter,
-            'search' => $search,
             'totalPublished' => $totalPublished,
         ]);
     }

@@ -9,16 +9,8 @@
         </div>
         <a href="{{ route('siswa.materi.index', $selectedCategory ? ['category' => $selectedCategory] : []) }}" class="rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold hover:border-emerald-500 dark:border-zinc-800 dark:bg-zinc-900">Butuh materi? →</a>
     </div>
-    <div class="flex flex-col justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-4 sm:flex-row sm:items-center dark:border-emerald-900 dark:bg-emerald-950/50">
-        <div><h2 class="text-sm font-bold text-emerald-900 dark:text-emerald-300">Baru mulai CTF?</h2><p class="mt-1 text-sm text-emerald-800 dark:text-emerald-200">Coba challenge Easy terlebih dahulu. Kamu bisa membuka materi terkait pada setiap soal.</p></div>
-        <a href="{{ route('siswa.challenges.index', ['difficulty' => 'easy', 'status' => 'unsolved']) }}" class="shrink-0 rounded-lg bg-emerald-700 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-emerald-800 dark:bg-emerald-400 dark:text-emerald-950">Pilih latihan pemula</a>
-    </div>
-
     <form method="GET" action="{{ route('siswa.challenges.index') }}" class="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end">
-            <label class="block text-xs font-semibold">Cari challenge
-                <input type="search" name="search" value="{{ $search }}" placeholder="Judul challenge" class="mt-1 block w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-sm font-normal focus-visible:outline-2 focus-visible:outline-emerald-600 dark:border-zinc-700 dark:bg-zinc-950">
-            </label>
+        <div class="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
             <label class="block text-xs font-semibold">Topik
                 <select name="category" class="mt-1 block w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-sm font-normal focus-visible:outline-2 focus-visible:outline-emerald-600 dark:border-zinc-700 dark:bg-zinc-950">
                     <option value="0">Semua topik</option>
