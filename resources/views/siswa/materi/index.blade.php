@@ -1,75 +1,38 @@
-@extends('layouts.app', ['title' => 'Modul Materi Pembelajaran'])
+@extends('layouts.app', ['title' => 'Belajar'])
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-6">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-zinc-200 dark:border-zinc-800">
-        <div>
-            <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider">FR-08: Modul Materi Siswa</span>
-            <h1 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 mt-1">Materi Pembinaan CTF</h1>
-            <p class="text-sm text-zinc-500">Pelajari konsep dasar keamanan siber, modul terstruktur, dan video tutorial dari mentor.</p>
-        </div>
-        <form method="GET" action="{{ route('siswa.materi.index') }}" class="flex items-center gap-2">
-            @if($selectedCategory > 0)
-                <input type="hidden" name="category" value="{{ $selectedCategory }}">
-            @endif
-            <input type="text" name="search" value="{{ $search }}" placeholder="Cari judul materi..."
-                class="flex h-9 w-64 rounded-md border border-zinc-200 bg-white px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-zinc-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:placeholder:text-zinc-500">
-            <button type="submit" class="inline-flex items-center justify-center rounded-md bg-zinc-900 px-3 h-9 text-xs font-medium text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 transition-colors">
-                Cari
-            </button>
-        </form>
+<div class="mx-auto max-w-7xl space-y-6 px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+        <div><h1 class="text-3xl font-extrabold tracking-tight">Belajar keamanan siber</h1><p class="mt-2 max-w-2xl text-sm text-zinc-600 dark:text-zinc-400">Pilih topik untuk membaca panduan dari mentor. Setelah memahami konsepnya, lanjutkan ke latihan CTF terkait.</p></div>
+        <a href="{{ route('siswa.challenges.index', $selectedCategory ? ['category' => $selectedCategory] : []) }}" class="rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold hover:border-emerald-500 dark:border-zinc-800 dark:bg-zinc-900">Lihat latihan CTF →</a>
     </div>
-
-    <div class="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
-        <a href="{{ route('siswa.materi.index', array_filter(['search' => $search])) }}"
-           class="px-3 py-1.5 rounded-full transition-colors {{ $selectedCategory === 0 ? 'font-semibold bg-zinc-900 text-white dark:bg-zinc-50 dark:text-zinc-900' : 'font-medium border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300' }}">
-            Semua Modul
-        </a>
+    <form method="GET" action="{{ route('siswa.materi.index') }}" class="flex flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-4 sm:flex-row sm:items-end dark:border-zinc-800 dark:bg-zinc-900">
+        @if($selectedCategory)<input type="hidden" name="category" value="{{ $selectedCategory }}">@endif
+        <label class="flex-1 text-xs font-semibold">Cari materi <input type="search" name="search" value="{{ $search }}" placeholder="Contoh: Wireshark, Caesar Cipher" class="mt-1 block w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-sm font-normal focus-visible:outline-2 focus-visible:outline-emerald-600 dark:border-zinc-700 dark:bg-zinc-950"></label>
+        <button type="submit" class="rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900">Terapkan</button>
+        <a href="{{ route('siswa.materi.index') }}" class="rounded-lg px-3 py-2.5 text-center text-sm font-semibold text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950">Reset</a>
+    </form>
+    <nav aria-label="Topik materi" class="flex flex-wrap gap-2">
+        <a href="{{ route('siswa.materi.index', array_filter(['search' => $search])) }}" @if(!$selectedCategory) aria-current="page" @endif @class(['rounded-lg px-3 py-2 text-xs font-semibold', 'bg-emerald-700 text-white dark:bg-emerald-400 dark:text-emerald-950' => !$selectedCategory, 'border border-zinc-200 bg-white hover:border-emerald-500 dark:border-zinc-800 dark:bg-zinc-900' => $selectedCategory])>Semua topik</a>
         @foreach($categories as $category)
-            <a href="{{ route('siswa.materi.index', array_filter(['category' => $category->id, 'search' => $search])) }}"
-               class="px-3 py-1.5 rounded-full transition-colors {{ $selectedCategory === $category->id ? 'font-semibold bg-zinc-900 text-white dark:bg-zinc-50 dark:text-zinc-900' : 'font-medium border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300' }}">
-                {{ $category->name }}
-            </a>
+            <a href="{{ route('siswa.materi.index', array_filter(['category' => $category->id, 'search' => $search])) }}" @if($selectedCategory === $category->id) aria-current="page" @endif @class(['rounded-lg px-3 py-2 text-xs font-semibold', 'bg-emerald-700 text-white dark:bg-emerald-400 dark:text-emerald-950' => $selectedCategory === $category->id, 'border border-zinc-200 bg-white hover:border-emerald-500 dark:border-zinc-800 dark:bg-zinc-900' => $selectedCategory !== $category->id])>{{ $category->name }}</a>
         @endforeach
-    </div>
-
-    @if($materials->isEmpty())
-        <div class="rounded-xl border border-dashed border-zinc-300 bg-white p-10 text-center dark:border-zinc-800 dark:bg-zinc-900">
-            <p class="text-sm font-medium text-zinc-700 dark:text-zinc-300">Belum ada modul materi yang tersedia.</p>
-            <p class="text-xs text-zinc-500 mt-1">Coba ubah filter kategori atau kata kunci pencarian.</p>
-        </div>
-    @else
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            @foreach($materials as $material)
-                <div class="rounded-xl border border-zinc-200 bg-white shadow-sm overflow-hidden flex flex-col justify-between dark:border-zinc-800 dark:bg-zinc-900">
-                    <div class="p-5 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="inline-flex items-center rounded-md border border-purple-200 bg-purple-50 px-2.5 py-0.5 text-xs font-medium text-purple-700 dark:border-purple-800 dark:bg-purple-950/50 dark:text-purple-300">
-                                {{ $material->category?->name ?? 'Umum' }}
-                            </span>
-                            @if($material->youtube_url)
-                                <span class="text-[11px] text-zinc-400 flex items-center gap-1">
-                                    <svg class="w-3.5 h-3.5 text-red-500" fill="currentColor" viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg>
-                                    YouTube Embed
-                                </span>
-                            @else
-                                <span class="text-[11px] text-zinc-400">Modul Teks / Markdown</span>
-                            @endif
-                        </div>
-                        <h3 class="font-bold text-base text-zinc-900 dark:text-zinc-50 leading-snug">
-                            <a href="{{ route('siswa.materi.show', $material) }}" class="hover:underline">{{ $material->title }}</a>
-                        </h3>
-                        <p class="text-xs text-zinc-500 line-clamp-3">
-                            {{ \Illuminate\Support\Str::limit(strip_tags(\Illuminate\Support\Str::markdown($material->content)), 150) }}
-                        </p>
-                    </div>
-                    <div class="px-5 py-3 border-t border-zinc-100 bg-zinc-50/50 flex items-center justify-between text-xs dark:border-zinc-800 dark:bg-zinc-950/40">
-                        <span class="text-zinc-500">Author: {{ $material->author?->name ?? 'Mentor' }}</span>
-                        <a href="{{ route('siswa.materi.show', $material) }}" class="font-semibold text-zinc-900 hover:text-emerald-600 dark:text-zinc-100">Buka Materi &rarr;</a>
-                    </div>
+    </nav>
+    <p class="text-sm text-zinc-500 dark:text-zinc-400">{{ $materials->count() }} materi tersedia</p>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        @forelse($materials as $material)
+            <article class="flex flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+                <div class="flex flex-1 flex-col p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-semibold text-emerald-700 dark:text-emerald-400">{{ $material->category?->name ?? 'Umum' }}</span><span class="rounded-md bg-zinc-100 px-2 py-1 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{{ $material->youtube_url ? 'Teks + video' : 'Panduan teks' }}</span></div>
+                    <h2 class="mt-4 text-lg font-bold leading-snug"><a href="{{ route('siswa.materi.show', $material) }}" class="hover:text-emerald-700 dark:hover:text-emerald-400">{{ $material->title }}</a></h2>
+                    <p class="mt-3 flex-1 text-sm leading-relaxed line-clamp-3 text-zinc-600 dark:text-zinc-400">{{ \Illuminate\Support\Str::limit(strip_tags(\Illuminate\Support\Str::markdown($material->content, ['html_input' => 'strip', 'allow_unsafe_links' => false])), 150) }}</p>
+                    <p class="mt-4 text-xs text-zinc-500 dark:text-zinc-400">Mentor: {{ $material->author?->name ?? 'Mentor' }}</p>
                 </div>
-            @endforeach
-        </div>
-    @endif
+                <div class="flex items-center justify-between gap-2 border-t border-zinc-100 px-5 py-4 dark:border-zinc-800"><span class="text-xs text-zinc-500 dark:text-zinc-400">{{ $material->challenges_count ? $material->challenges_count . ' latihan terkait' : 'Materi belajar' }}</span><a href="{{ route('siswa.materi.show', $material) }}" class="rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 dark:bg-emerald-400 dark:text-emerald-950">Baca materi →</a></div>
+            </article>
+        @empty
+            <div class="rounded-xl border border-dashed border-zinc-300 p-8 text-center dark:border-zinc-700 sm:col-span-2 lg:col-span-3"><h2 class="font-bold">Materi tidak ditemukan</h2><p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">Pilih topik atau kata kunci lain.</p><a href="{{ route('siswa.materi.index') }}" class="mt-4 inline-flex rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white">Lihat semua materi</a></div>
+        @endforelse
+    </div>
 </div>
 @endsection

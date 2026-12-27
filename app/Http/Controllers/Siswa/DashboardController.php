@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Siswa;
 
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Challenge;
 use App\Models\Material;
 use App\Models\Solve;
@@ -67,17 +68,43 @@ class DashboardController extends Controller
             ->where('status', 'submitted')
             ->count();
 
-        $latestChallenges = Challenge::query()
-            ->select(['id', 'category_id', 'author_id', 'title', 'description', 'points', 'status', 'created_at'])
-            ->with(['category:id,name'])
-            ->withCount('solves')
+        $recommendedChallenges = Challenge::query()
+            ->select(['id', 'category_id', 'title', 'points', 'difficulty', 'status'])
+            ->with(['category:id,name', 'materials' => fn ($query) => $query->select('materials.id', 'materials.title')->where('materials.status', 'published')->orderBy('materials.id')])
             ->where('status', 'published')
-            ->latest()
+            ->whereNotIn('id', $solvedChallengeIds)
+            ->learningOrder()
             ->limit(4)
             ->get();
 
+        $nextChallenge = $recommendedChallenges->first();
+        $nextMaterial = $nextChallenge?->materials->first();
+        if ($nextChallenge && ! $nextMaterial) {
+            $nextMaterial = Material::query()->select('id', 'title')
+                ->where('status', 'published')->where('category_id', $nextChallenge->category_id)
+                ->orderBy('id')->first();
+        }
+
+        $categories = Category::query()->where('is_active', true)
+            ->withCount([
+                'materials as published_materials_count' => fn ($query) => $query->where('status', 'published'),
+                'challenges as published_challenges_count' => fn ($query) => $query->where('status', 'published'),
+                'challenges as solved_challenges_count' => fn ($query) => $query->where('status', 'published')->whereIn('id', $solvedChallengeIds),
+            ])
+            ->orderBy('name')->get();
+
+        $writeupsToSubmit = Solve::query()->where('user_id', $user->id)
+            ->whereDoesntHave('writeup')->whereHas('challenge', fn ($query) => $query->where('status', 'published'))
+            ->count();
+
+        $reviewedWriteups = Writeup::query()->whereHas('solve', fn ($query) => $query->where('user_id', $user->id))
+            ->whereIn('status', ['accepted', 'needs_revision'])
+            ->select('solve_id', 'status', 'reviewed_at')
+            ->with('solve.challenge:id,title')->latest('reviewed_at')->limit(2)->get();
+
         $latestMaterials = Material::query()
-            ->with(['category:id,name', 'author:id,name'])
+            ->select(['id', 'category_id', 'title', 'youtube_url', 'created_at'])
+            ->with('category:id,name')
             ->where('status', 'published')
             ->latest()
             ->limit(3)
@@ -94,9 +121,14 @@ class DashboardController extends Controller
             'progressPercent' => $progressPercent,
             'acceptedWriteupsCount' => $acceptedWriteupsCount,
             'pendingWriteupsCount' => $pendingWriteupsCount,
-            'latestChallenges' => $latestChallenges,
+            'recommendedChallenges' => $recommendedChallenges,
+            'nextChallenge' => $nextChallenge,
+            'nextMaterial' => $nextMaterial,
+            'categories' => $categories,
+            'publishedSolvedCount' => $publishedSolvedCount,
+            'writeupsToSubmit' => $writeupsToSubmit,
+            'reviewedWriteups' => $reviewedWriteups,
             'latestMaterials' => $latestMaterials,
-            'solvedChallengeIds' => $solvedChallengeIds,
         ]);
     }
 }

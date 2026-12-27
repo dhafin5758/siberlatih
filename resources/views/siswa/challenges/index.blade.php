@@ -1,91 +1,65 @@
-@extends('layouts.app', ['title' => 'Katalog CTF Challenge'])
+@extends('layouts.app', ['title' => 'Latihan CTF'])
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-6">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-zinc-200 dark:border-zinc-800">
+<div class="mx-auto max-w-7xl space-y-6 px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8">
+    <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
-            <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider">FR-09: Katalog Soal CTF</span>
-            <h1 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 mt-1">Daftar Challenge Aktif</h1>
-            <p class="text-sm text-zinc-500">Pilih soal berdasarkan kategori, temukan flag tersembunyi, dan kumpulkan poin.</p>
+            <h1 class="text-3xl font-extrabold tracking-tight">Latihan CTF</h1>
+            <p class="mt-2 max-w-2xl text-sm text-zinc-600 dark:text-zinc-400">Pilih challenge, temukan kode rahasia (flag), dan kirim jawaban untuk mendapatkan poin.</p>
         </div>
-        <form method="GET" action="{{ route('siswa.challenges.index') }}" class="flex flex-wrap items-center gap-3">
-            @if($selectedCategory > 0)
-                <input type="hidden" name="category" value="{{ $selectedCategory }}">
-            @endif
-            <input type="text" name="search" value="{{ $search }}" placeholder="Cari nama challenge..."
-                class="flex h-9 w-60 rounded-md border border-zinc-200 bg-white px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-zinc-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:placeholder:text-zinc-500">
-            <select name="status" onchange="this.form.submit()" class="flex h-9 rounded-md border border-zinc-200 bg-white px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-950 dark:border-zinc-800 dark:bg-zinc-900">
-                <option value="all" {{ $statusFilter === 'all' ? 'selected' : '' }}>Semua Status</option>
-                <option value="unsolved" {{ $statusFilter === 'unsolved' ? 'selected' : '' }}>Belum Selesai</option>
-                <option value="solved" {{ $statusFilter === 'solved' ? 'selected' : '' }}>Sudah Solved</option>
-            </select>
-            <button type="submit" class="inline-flex items-center justify-center rounded-md bg-zinc-900 px-3 h-9 text-xs font-medium text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 transition-colors">
-                Filter
-            </button>
-        </form>
+        <a href="{{ route('siswa.materi.index', $selectedCategory ? ['category' => $selectedCategory] : []) }}" class="rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold hover:border-emerald-500 dark:border-zinc-800 dark:bg-zinc-900">Butuh materi? →</a>
+    </div>
+    <div class="flex flex-col justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-4 sm:flex-row sm:items-center dark:border-emerald-900 dark:bg-emerald-950/50">
+        <div><h2 class="text-sm font-bold text-emerald-900 dark:text-emerald-300">Baru mulai CTF?</h2><p class="mt-1 text-sm text-emerald-800 dark:text-emerald-200">Coba challenge Easy terlebih dahulu. Kamu bisa membuka materi terkait pada setiap soal.</p></div>
+        <a href="{{ route('siswa.challenges.index', ['difficulty' => 'easy', 'status' => 'unsolved']) }}" class="shrink-0 rounded-lg bg-emerald-700 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-emerald-800 dark:bg-emerald-400 dark:text-emerald-950">Pilih latihan pemula</a>
     </div>
 
-    <div class="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
-        <a href="{{ route('siswa.challenges.index', array_filter(['status' => $statusFilter !== 'all' ? $statusFilter : null, 'search' => $search])) }}"
-           class="px-3 py-1.5 rounded-full transition-colors {{ $selectedCategory === 0 ? 'font-semibold bg-zinc-900 text-white dark:bg-zinc-50 dark:text-zinc-900' : 'font-medium border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300' }}">
-            Semua ({{ $totalPublished }})
-        </a>
-        @foreach($categories as $category)
-            <a href="{{ route('siswa.challenges.index', array_filter(['category' => $category->id, 'status' => $statusFilter !== 'all' ? $statusFilter : null, 'search' => $search])) }}"
-               class="px-3 py-1.5 rounded-full transition-colors {{ $selectedCategory === $category->id ? 'font-semibold bg-zinc-900 text-white dark:bg-zinc-50 dark:text-zinc-900' : 'font-medium border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300' }}">
-                {{ $category->name }} ({{ $category->challenges_count }})
-            </a>
-        @endforeach
-    </div>
-
-    @if($challenges->isEmpty())
-        <div class="rounded-xl border border-dashed border-zinc-300 bg-white p-10 text-center dark:border-zinc-800 dark:bg-zinc-900">
-            <p class="text-sm font-medium text-zinc-700 dark:text-zinc-300">Tidak ada challenge aktif yang sesuai filter.</p>
-            <p class="text-xs text-zinc-500 mt-1">Coba pilih kategori lain atau reset pencarian Anda.</p>
+    <form method="GET" action="{{ route('siswa.challenges.index') }}" class="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end">
+            <label class="block text-xs font-semibold">Cari challenge
+                <input type="search" name="search" value="{{ $search }}" placeholder="Judul challenge" class="mt-1 block w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-sm font-normal focus-visible:outline-2 focus-visible:outline-emerald-600 dark:border-zinc-700 dark:bg-zinc-950">
+            </label>
+            <label class="block text-xs font-semibold">Topik
+                <select name="category" class="mt-1 block w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-sm font-normal focus-visible:outline-2 focus-visible:outline-emerald-600 dark:border-zinc-700 dark:bg-zinc-950">
+                    <option value="0">Semua topik</option>
+                    @foreach($categories as $category)<option value="{{ $category->id }}" @selected($selectedCategory === $category->id)>{{ $category->name }}</option>@endforeach
+                </select>
+            </label>
+            <label class="block text-xs font-semibold">Kesulitan
+                <select name="difficulty" class="mt-1 block w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-sm font-normal focus-visible:outline-2 focus-visible:outline-emerald-600 dark:border-zinc-700 dark:bg-zinc-950">
+                    @foreach(['all' => 'Semua level', 'easy' => 'Easy', 'medium' => 'Medium', 'hard' => 'Hard'] as $value => $label)<option value="{{ $value }}" @selected($difficultyFilter === $value)>{{ $label }}</option>@endforeach
+                </select>
+            </label>
+            <label class="block text-xs font-semibold">Status
+                <select name="status" class="mt-1 block w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-sm font-normal focus-visible:outline-2 focus-visible:outline-emerald-600 dark:border-zinc-700 dark:bg-zinc-950">
+                    @foreach(['all' => 'Semua status', 'unsolved' => 'Belum selesai', 'solved' => 'Selesai'] as $value => $label)<option value="{{ $value }}" @selected($statusFilter === $value)>{{ $label }}</option>@endforeach
+                </select>
+            </label>
+            <button type="submit" class="rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900">Terapkan</button>
         </div>
-    @else
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            @foreach($challenges as $challenge)
-                @php($isSolved = in_array($challenge->id, $solvedChallengeIds, true))
-                <div class="rounded-xl border p-5 shadow-sm flex flex-col justify-between transition-all {{ $isSolved ? 'border-emerald-300/80 bg-emerald-50/20 dark:border-emerald-900/50 dark:bg-emerald-950/10' : 'border-zinc-200 bg-white hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700' }}">
-                    <div class="space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="inline-flex items-center rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700 dark:border-blue-900 dark:bg-blue-950/50 dark:text-blue-300">
-                                {{ $challenge->category?->name ?? 'Umum' }}
-                            </span>
-                            @if($isSolved)
-                                <span class="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800 dark:border-emerald-800 dark:bg-emerald-900 dark:text-emerald-300">
-                                    ✓ Solved
-                                </span>
-                            @else
-                                <span class="font-mono font-bold text-sm text-zinc-900 dark:text-zinc-100">{{ $challenge->points }} PTS</span>
-                            @endif
-                        </div>
-                        <div>
-                            <h3 class="font-bold text-base text-zinc-900 dark:text-zinc-50">
-                                <a href="{{ route('siswa.challenges.show', $challenge) }}" class="hover:underline">{{ $challenge->title }}</a>
-                            </h3>
-                            <p class="text-xs text-zinc-500 mt-1 line-clamp-2">
-                                {{ \Illuminate\Support\Str::limit(strip_tags(\Illuminate\Support\Str::markdown($challenge->description)), 130) }}
-                            </p>
-                        </div>
-                    </div>
-                    <div class="mt-4 pt-3 border-t flex items-center justify-between text-xs {{ $isSolved ? 'border-emerald-200/50 dark:border-emerald-900/30' : 'border-zinc-100 dark:border-zinc-800' }}">
-                        @if($isSolved)
-                            <span class="font-mono text-emerald-700 dark:text-emerald-400 font-bold">+{{ $challenge->points }} PTS Didapatkan</span>
-                            <a href="{{ route('siswa.challenges.show', $challenge) }}" class="inline-flex items-center justify-center rounded-md border border-zinc-200 bg-white px-3 py-1.5 font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 transition-colors">
-                                Detail / Write-up &rarr;
-                            </a>
-                        @else
-                            <span class="text-zinc-400">{{ $challenge->solves_count }} Siswa Selesai</span>
-                            <a href="{{ route('siswa.challenges.show', $challenge) }}" class="inline-flex items-center justify-center rounded-md bg-zinc-900 px-3 py-1.5 font-medium text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 transition-colors">
-                                Kerjakan &rarr;
-                            </a>
-                        @endif
-                    </div>
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400"><span>Menampilkan {{ $challenges->count() }} dari {{ $totalPublished }} challenge aktif · urutan termudah dulu</span><a href="{{ route('siswa.challenges.index') }}" class="font-semibold text-emerald-700 hover:underline dark:text-emerald-400">Reset filter</a></div>
+    </form>
+
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        @forelse($challenges as $challenge)
+            @php($solve = $solves->get($challenge->id))
+            <article @class(['flex flex-col rounded-xl border bg-white p-5 dark:bg-zinc-900', 'border-emerald-300 dark:border-emerald-900' => $solve, 'border-zinc-200 dark:border-zinc-800' => !$solve])>
+                <div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">{{ $challenge->category?->name ?? 'Umum' }}</span><x-challenge-difficulty :challenge="$challenge"/></div>
+                <h2 class="mt-3 text-lg font-bold leading-snug"><a href="{{ route('siswa.challenges.show', $challenge) }}" class="hover:text-emerald-700 dark:hover:text-emerald-400">{{ $challenge->title }}</a></h2>
+                <p class="mt-2 flex-1 text-sm leading-relaxed text-zinc-600 line-clamp-3 dark:text-zinc-400">{{ \Illuminate\Support\Str::limit(strip_tags(\Illuminate\Support\Str::markdown($challenge->description, ['html_input' => 'strip', 'allow_unsafe_links' => false])), 145) }}</p>
+                <div class="mt-4 flex flex-wrap gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+                    @if($challenge->materials_count)<span class="rounded-md bg-zinc-100 px-2 py-1 dark:bg-zinc-800">{{ $challenge->materials_count }} materi terkait</span>@endif
+                    @if($challenge->attachment_path)<span class="rounded-md bg-zinc-100 px-2 py-1 dark:bg-zinc-800">Lampiran</span>@endif
+                    @if($challenge->external_url)<span class="rounded-md bg-zinc-100 px-2 py-1 dark:bg-zinc-800">Tautan latihan</span>@endif
                 </div>
-            @endforeach
-        </div>
-    @endif
+                <div class="mt-4 flex items-center justify-between gap-2 border-t border-zinc-100 pt-4 dark:border-zinc-800">
+                    <div><p class="font-mono text-lg font-bold {{ $solve ? 'text-emerald-700 dark:text-emerald-400' : '' }}">{{ $solve ? '+' . $solve->points_awarded : $challenge->points }} PTS</p><p class="text-xs {{ $solve ? 'font-semibold text-emerald-700 dark:text-emerald-400' : 'text-zinc-500 dark:text-zinc-400' }}">{{ $solve ? '✓ Selesai' : 'Belum selesai' }}</p></div>
+                    <a href="{{ route('siswa.challenges.show', $challenge) }}" @class(['rounded-lg px-4 py-2.5 text-sm font-semibold', 'border border-emerald-200 text-emerald-800 hover:bg-emerald-50 dark:border-emerald-900 dark:text-emerald-300 dark:hover:bg-emerald-950' => $solve, 'bg-emerald-700 text-white hover:bg-emerald-800 dark:bg-emerald-400 dark:text-emerald-950' => !$solve])>{{ $solve ? 'Lihat hasil' : 'Kerjakan' }} →</a>
+                </div>
+            </article>
+        @empty
+            <div class="rounded-xl border border-dashed border-zinc-300 bg-white p-8 text-center dark:border-zinc-700 dark:bg-zinc-900 sm:col-span-2 lg:col-span-3"><h2 class="font-bold">Tidak ada challenge yang sesuai</h2><p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">Coba topik, tingkat kesulitan, atau status lain.</p><a href="{{ route('siswa.challenges.index') }}" class="mt-4 inline-flex rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white">Tampilkan semua challenge</a></div>
+        @endforelse
+    </div>
 </div>
 @endsection
