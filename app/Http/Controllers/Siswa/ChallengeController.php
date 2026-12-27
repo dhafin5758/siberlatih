@@ -33,14 +33,16 @@ class ChallengeController extends Controller
     public function index(Request $request): View
     {
         $categoryId = $request->integer('category');
-        $statusFilter = (string) $request->query('status', 'all');
-        $search = trim((string) $request->query('search', ''));
+        $statusFilter = $request->string('status', 'all')->toString();
+        $difficultyFilter = $request->string('difficulty', 'all')->toString();
+        $statusFilter = in_array($statusFilter, ['all', 'solved', 'unsolved'], true) ? $statusFilter : 'all';
+        $difficultyFilter = in_array($difficultyFilter, ['all', 'easy', 'medium', 'hard'], true) ? $difficultyFilter : 'all';
         $userId = $request->user()->id;
 
-        $solvedChallengeIds = Solve::query()
+        $solves = Solve::query()
             ->where('user_id', $userId)
-            ->pluck('challenge_id')
-            ->all();
+            ->get(['challenge_id', 'points_awarded'])->keyBy('challenge_id');
+        $solvedChallengeIds = $solves->keys()->all();
 
         $categories = Category::query()
             ->where('is_active', true)
@@ -50,15 +52,14 @@ class ChallengeController extends Controller
 
         $challenges = Challenge::query()
             ->select(self::PUBLIC_COLUMNS)
-            ->with(['category:id,name', 'author:id,name'])
-            ->withCount('solves')
+            ->with('category:id,name')
+            ->withCount(['materials' => fn ($query) => $query->where('materials.status', 'published')])
             ->where('status', 'published')
             ->when($categoryId > 0, fn ($q) => $q->where('category_id', $categoryId))
-            ->when($search !== '', fn ($q) => $q->whereRaw('LOWER(title) LIKE ?', ['%'.mb_strtolower($search).'%']))
             ->when($statusFilter === 'solved', fn ($q) => $q->whereIn('id', $solvedChallengeIds))
             ->when($statusFilter === 'unsolved', fn ($q) => $q->whereNotIn('id', $solvedChallengeIds))
-            ->orderBy('points')
-            ->orderBy('id')
+            ->when($difficultyFilter !== 'all', fn ($query) => $query->atDifficulty($difficultyFilter))
+            ->learningOrder()
             ->get();
 
         $totalPublished = Challenge::query()->where('status', 'published')->count();
@@ -67,9 +68,10 @@ class ChallengeController extends Controller
             'categories' => $categories,
             'challenges' => $challenges,
             'solvedChallengeIds' => $solvedChallengeIds,
+            'solves' => $solves,
             'selectedCategory' => $categoryId,
             'statusFilter' => $statusFilter,
-            'search' => $search,
+            'difficultyFilter' => $difficultyFilter,
             'totalPublished' => $totalPublished,
         ]);
     }
@@ -86,8 +88,6 @@ class ChallengeController extends Controller
                 ->select(['materials.id', 'materials.title', 'materials.status'])
                 ->where('materials.status', 'published'),
         ]);
-        $challenge->loadCount('solves');
-
         $userSolve = Solve::query()->with('writeup')
             ->where('user_id', $request->user()->id)
             ->where('challenge_id', $challenge->id)

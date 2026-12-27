@@ -16,6 +16,22 @@ class WriteupController extends Controller
 {
     public function __construct(private readonly ActivityLogService $activityLogs) {}
 
+    public function index(Request $request): View
+    {
+        $solves = $request->user()->solves()
+            ->with(['challenge:id,title,status,category_id', 'challenge.category:id,name', 'writeup:solve_id,status'])
+            ->latest('solved_at')->get();
+
+        $groups = $solves->groupBy(fn ($solve) => match (true) {
+            $solve->writeup?->status === 'submitted' => 'submitted',
+            $solve->writeup !== null => 'reviewed',
+            $solve->challenge->status === 'published' => 'todo',
+            default => 'unavailable',
+        });
+
+        return view('siswa.writeups.index', ['groups' => $groups, 'solves' => $solves]);
+    }
+
     public function show(Writeup $writeup): View
     {
         Gate::authorize('view', $writeup);

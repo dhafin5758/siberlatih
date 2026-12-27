@@ -14,7 +14,7 @@ class MateriController extends Controller
     public function index(Request $request): View
     {
         $categoryId = $request->integer('category');
-        $search = trim((string) $request->query('search', ''));
+        $search = $request->string('search')->trim()->toString();
 
         $categories = Category::query()
             ->where('is_active', true)
@@ -23,6 +23,7 @@ class MateriController extends Controller
 
         $materials = Material::query()
             ->with(['category:id,name', 'author:id,name'])
+            ->withCount(['challenges' => fn ($query) => $query->where('challenges.status', 'published')])
             ->where('status', 'published')
             ->when($categoryId > 0, fn ($q) => $q->where('category_id', $categoryId))
             ->when($search !== '', fn ($q) => $q->whereRaw('LOWER(title) LIKE ?', ['%'.mb_strtolower($search).'%']))
@@ -37,7 +38,7 @@ class MateriController extends Controller
         ]);
     }
 
-    public function show(Material $material): View
+    public function show(Request $request, Material $material): View
     {
         abort_if($material->status !== 'published', 404);
 
@@ -45,8 +46,8 @@ class MateriController extends Controller
             'category:id,name',
             'author:id,name',
             'challenges' => fn ($q) => $q
-                ->select(['challenges.id', 'challenges.title', 'challenges.points', 'challenges.status'])
-                ->where('challenges.status', 'published'),
+                ->select(['challenges.id', 'challenges.title', 'challenges.points', 'challenges.difficulty', 'challenges.status'])
+                ->where('challenges.status', 'published')->learningOrder(),
         ]);
 
         $renderedContent = Str::markdown($material->content, [
@@ -58,6 +59,7 @@ class MateriController extends Controller
             'material' => $material,
             'renderedContent' => $renderedContent,
             'youtubeEmbedUrl' => $this->toYoutubeEmbedUrl($material->youtube_url),
+            'solvedChallengeIds' => $request->user()->solves()->whereIn('challenge_id', $material->challenges->modelKeys())->pluck('challenge_id')->all(),
         ]);
     }
 

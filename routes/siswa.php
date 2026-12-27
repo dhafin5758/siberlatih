@@ -20,6 +20,7 @@ Route::prefix('siswa')->middleware(['auth', 'role:siswa'])->group(function () {
     Route::post('/challenges/{challenge}/submit-flag', [FlagController::class, 'store'])->name('siswa.challenges.submit-flag');
 
     Route::get('/leaderboard', LeaderboardController::class)->name('siswa.leaderboard');
+    Route::get('/writeups', [WriteupController::class, 'index'])->name('siswa.writeups.index');
     Route::get('/writeups/{writeup}', [WriteupController::class, 'show'])->name('siswa.writeups.show');
     Route::post('/challenges/{challenge}/writeup', [WriteupController::class, 'store'])->name('siswa.writeups.store');
 });
